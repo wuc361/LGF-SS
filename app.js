@@ -28,9 +28,40 @@ function dateRangesFromText(text) {
       if (dates.every(Boolean)) return dates;
     }
   }
-  const matches = [...normalized.matchAll(/(20\d{2})\s*[年/.-]\s*(\d{1,2})\s*[月/.-]\s*(\d{1,2})\s*日?/g)];
-  const dates = matches.map(m=>iso(m[1],m[2],m[3])).filter(Boolean);
-  return dates.length >= 2 ? [dates[0],dates[1]] : null;
+  const matches = [...normalized.matchAll(/(20\\d{2})\\s*[年/.-]\\s*(\\d{1,2})\\s*[月/.-]\\s*(\\d{1,2})\\s*日?/g)];
+  const explicit = matches.map(m=>iso(m[1],m[2],m[3])).filter(Boolean);
+  if (explicit.length >= 2) return [explicit[0],explicit[1]];
+
+  // Many LGF PDFs show MM/DD dates in the header and the year only in the print timestamp.
+  const header = normalized.slice(0,1800);
+  const stamp = header.match(/(?:Printed\\s+on|列印時間|列印日期)[^0-9]*(\\d{1,2})\\/(\\d{1,2})\\/(20\\d{2})/i)
+    || header.match(/(\\d{1,2})\\/(\\d{1,2})\\/(20\\d{2})/);
+  if (stamp) {
+    const printMonth=Number(stamp[1]), printYear=Number(stamp[3]);
+    const md=[...header.matchAll(/(1[0-2]|0?[1-9])\\s*\\/\\s*(3[01]|[12]\\d|0?[1-9])/g)]
+      .map(m=>[Number(m[1]),Number(m[2])]);
+    let run=[];
+    for (const pair of md) {
+      if (!run.length) run=[pair];
+      else {
+        const [pm,pd]=run[run.length-1];
+        const lastDay=new Date(2024,pm,0).getDate();
+        const nextMonth=pd===lastDay?pm%12+1:pm;
+        const nextDay=pd===lastDay?1:pd+1;
+        if(pair[0]===nextMonth&&pair[1]===nextDay) run.push(pair);
+        else run=[pair];
+      }
+      if(run.length>=14) {
+        const first=run[0], last=run[13];
+        const year=first[0]<printMonth?printYear+1:printYear;
+        const endYear=last[0]<first[0]?year+1:year;
+        const start=iso(year,first[0],first[1]), end=iso(endYear,last[0],last[1]);
+        if(start&&end)return [start,end];
+        break;
+      }
+    }
+  }
+  return null;
 }
 function parseDate(raw) {
   const m = raw.match(/(20\d{2})\s*[年/.-]\s*(\d{1,2})\s*[月/.-]\s*(\d{1,2})/);
