@@ -1,32 +1,43 @@
 # LGF Schedule Viewer
 
-Public PDF schedule viewer with administrator-only uploads/deletions. The viewer renders **only page 1** of each PDF using PDF.js. Schedule metadata is stored alongside PDFs in Cloudflare R2. A daily Cron Trigger deletes PDFs after their final valid date, using Taiwan local date.
+A static GitHub Pages website for viewing LGF schedule PDFs. No Cloudflare, Worker, database, server, API key, or website login is required.
 
-## Repository
-GitHub Pages site: `https://wuc361.github.io/lgf-schedule/`
+## Website
 
-## 1. GitHub Pages
-In GitHub: Settings → Pages → Deploy from a branch → `main` / `/(root)`.
+https://wuc361.github.io/lgf-schedule/
 
-After publishing, edit `app.js` and replace `API_BASE` with your deployed Worker URL.
+## GitHub Pages setup
 
-## 2. Cloudflare R2
-Create an R2 bucket, then update `worker/wrangler.toml` bucket_name to its name.
+In the repository, open **Settings → Pages** and choose:
 
-## 3. Worker secrets and deployment
-From the `worker` directory, deploy the Worker with your preferred Cloudflare CLI. Bind the R2 bucket as `SCHEDULES`. Set secrets:
-- `ADMIN_PASSWORD`: a strong administrator password
-- `SESSION_SECRET`: a separate long random secret (at least 32 random bytes)
+- **Build and deployment:** Deploy from a branch
+- **Branch:** `main`
+- **Folder:** `/(root)`
 
-The Worker Cron expression runs daily at 16:15 UTC (00:15 Taiwan time). It permanently deletes both PDF and metadata when endDate is earlier than the Taiwan current date.
+Save the settings. GitHub will publish the site at the URL above.
 
-## 4. Important configuration
-- Configure the Worker CORS allow-origin to your GitHub Pages origin before production. The current wildcard is a setup default and should be restricted.
-- Do not commit passwords or secrets.
-- Verify the R2 binding and Worker URL before public use.
-- Uploading is administrator-only; browsing is public.
-- Date detection on upload attempts to read the first two PDF pages; always verify the suggested start/end dates before uploading.
-- Expired schedules are permanently deleted. Keep a separate backup if retention is required.
+## Add or remove schedules
 
-## Current status
-Frontend and Worker source templates are committed. The Cloudflare resources, secrets, Worker deployment, Pages activation, and actual PDF uploads still require account-side setup and verification.
+1. Open the repository's `schedules/` folder.
+2. Upload a PDF directly to that folder using GitHub's **Add file → Upload files**.
+3. Commit the upload. The PDF will appear in the viewer after the page is refreshed.
+4. To remove an old schedule, delete its PDF from the same folder in GitHub.
+
+The website is public. Repository write access controls who can add or delete schedule PDFs. There is no upload or administrator-login interface on the public website.
+
+## PDF date detection
+
+The viewer attempts to read the first two PDF pages and identify the first two full dates (YYYY/MM/DD or YYYY年M月D日). It uses those dates to label each schedule and automatically select the schedule valid for today's date in Taiwan.
+
+If dates cannot be detected reliably, include both dates in the PDF filename, for example:
+
+`PP27_2027-01-10_2027-01-23.pdf`
+
+Only the first page of each PDF is rendered. Later pages, including signature pages, are not displayed.
+
+## Notes
+
+- Expired PDFs are **not** deleted automatically. Remove them manually from `schedules/` when no longer needed.
+- PDFs in this public repository are publicly accessible.
+- GitHub Pages may take a short time to publish changes after a commit.
+- The viewer uses PDF.js from a public CDN and the GitHub Contents API to list PDFs in the repository.
