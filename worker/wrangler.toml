@@ -1,0 +1,10 @@
+name = "lgf-schedule-api"
+main = "worker.js"
+compatibility_date = "2026-12-17"
+
+[[r2_buckets]]
+binding = "SCHEDULES"
+bucket_name = "REPLACE_WITH_YOUR_R2_BUCKET"
+
+[triggers]
+crons = ["15 16 * * *"]
