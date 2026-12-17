@@ -4,7 +4,9 @@ const OWNER = "wuc361";
 const REPO = "lgf-schedule";
 const BRANCH = "main";
 const SCHEDULE_DIR = "schedules";
+const ADMIN_API = "https://lgf-schedule-admin.k-k-nunu.workers.dev";
 const $ = id => document.getElementById(id);
+const adminPanel=$("adminPanel"), loginBtn=$("loginBtn"), logoutBtn=$("logoutBtn");
 let schedules = [];
 
 const dateText = value => {
@@ -28,17 +30,17 @@ function dateRangesFromText(text) {
       if (dates.every(Boolean)) return dates;
     }
   }
-  const matches = [...normalized.matchAll(/(20\\d{2})\\s*[年/.-]\\s*(\\d{1,2})\\s*[月/.-]\\s*(\\d{1,2})\\s*日?/g)];
+  const matches = [...normalized.matchAll(/(20\d{2})\s*[年/.-]\s*(\d{1,2})\s*[月/.-]\s*(\d{1,2})\s*日?/g)];
   const explicit = matches.map(m=>iso(m[1],m[2],m[3])).filter(Boolean);
   if (explicit.length >= 2) return [explicit[0],explicit[1]];
 
   // Many LGF PDFs show MM/DD dates in the header and the year only in the print timestamp.
   const header = normalized.slice(0,1800);
-  const stamp = header.match(/(?:Printed\\s+on|列印時間|列印日期)[^0-9]*(\\d{1,2})\\/(\\d{1,2})\\/(20\\d{2})/i)
-    || header.match(/(\\d{1,2})\\/(\\d{1,2})\\/(20\\d{2})/);
+  const stamp = header.match(/(?:Printed\s+on|列印時間|列印日期)[^0-9]*(\d{1,2})\/(\d{1,2})\/(20\d{2})/i)
+    || header.match(/(\d{1,2})\/(\d{1,2})\/(20\d{2})/);
   if (stamp) {
     const printMonth=Number(stamp[1]), printYear=Number(stamp[3]);
-    const md=[...header.matchAll(/(1[0-2]|0?[1-9])\\s*\\/\\s*(3[01]|[12]\\d|0?[1-9])/g)]
+    const md=[...header.matchAll(/(1[0-2]|0?[1-9])\s*\/\s*(3[01]|[12]\d|0?[1-9])/g)]
       .map(m=>[Number(m[1]),Number(m[2])]);
     let run=[];
     for (const pair of md) {
@@ -171,4 +173,66 @@ async function showSelected() {
   }
 }
 $("period").addEventListener("change",showSelected);
+async function adminRequest(path,options={}) {
+  const response=await fetch(ADMIN_API+path,{...options,credentials:"include"});
+  const data=await response.json().catch(()=>({error:"伺服器回應格式錯誤"}));
+  if(!response.ok) throw new Error(data.error||"管理操作失敗（HTTP "+response.status+"）");
+  return data;
+}
+function setAdminMessage(message,isError=false) {
+  const el=$("adminMessage"); el.textContent=message; el.classList.toggle("error",isError);
+}
+function bytesText(bytes) {
+  if(bytes<1024)return bytes+" B";
+  if(bytes<1048576)return (bytes/1024).toFixed(1)+" KB";
+  return (bytes/1048576).toFixed(1)+" MB";
+}
+async function loadAdminFiles() {
+  const host=$("adminFiles"); host.textContent="正在讀取檔案…";
+  try {
+    const data=await adminRequest("/api/files");
+    host.replaceChildren();
+    if(!data.files?.length){host.textContent="目前沒有已上傳的 PDF。";return;}
+    data.files.forEach(file=>{
+      const row=document.createElement("div"); row.className="file-row";
+      const info=document.createElement("div"); info.className="file-info";
+      const name=document.createElement("strong"); name.textContent=file.name;
+      const size=document.createElement("span"); size.textContent=bytesText(file.size||0);
+      info.append(name,size);
+      const del=document.createElement("button"); del.className="delete-btn"; del.textContent="刪除";
+      del.addEventListener("click",async()=>{
+        if(!confirm("確定要刪除 "+file.name+"？此操作會從班表資料庫永久刪除檔案。"))return;
+        del.disabled=true;
+        try { await adminRequest("/api/files?name="+encodeURIComponent(file.name),{method:"DELETE"}); setAdminMessage("已刪除："+file.name); await loadAdminFiles(); await loadSchedules(); }
+        catch(e){setAdminMessage(e.message,true);del.disabled=false;}
+      });
+      row.append(info,del);host.append(row);
+    });
+  } catch(e) {host.textContent=e.message; if(e.message.includes("Unauthorized")){adminPanel.hidden=true;loginBtn.hidden=false;logoutBtn.hidden=true;$("adminStatus").hidden=true;}}
+}
+async function checkAdmin() {
+  try {
+    const data=await adminRequest("/api/me");
+    if(data.login==="wuc361"){adminPanel.hidden=false;loginBtn.hidden=true;logoutBtn.hidden=false;$("adminStatus").hidden=false;await loadAdminFiles();}
+  } catch(e) { /* public viewing remains available without a session */ }
+}
+loginBtn.addEventListener("click",()=>location.href=ADMIN_API+"/auth/login");
+logoutBtn.addEventListener("click",()=>location.href=ADMIN_API+"/auth/logout");
+$("uploadBtn").addEventListener("click",async()=>{
+  const file=$("pdfFile").files[0];
+  if(!file){setAdminMessage("請先選擇 PDF 檔案。",true);return;}
+  if(!file.name.toLowerCase().endsWith(".pdf")||file.size>10*1024*1024){setAdminMessage("僅接受 10 MB 以下的 PDF 檔案。",true);return;}
+  const button=$("uploadBtn");button.disabled=true;setAdminMessage("正在上傳…");
+  try {
+    const buffer=await file.arrayBuffer(), bytes=new Uint8Array(buffer);
+    let binary=""; const chunk=0x8000;
+    for(let i=0;i<bytes.length;i+=chunk)binary+=String.fromCharCode(...bytes.subarray(i,i+chunk));
+    const content=btoa(binary);
+    await adminRequest("/api/upload",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:file.name,content})});
+    $("pdfFile").value="";setAdminMessage("上傳成功："+file.name);
+    await loadAdminFiles();await loadSchedules();
+  } catch(e){setAdminMessage(e.message,true);}
+  finally{button.disabled=false;}
+});
 loadSchedules();
+checkAdmin();
