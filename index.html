@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LGF Schedule Viewer</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">LGF <span>Schedule Viewer</span></div><button id="adminBtn" class="ghost">管理者登入</button></div></header>
+<main class="wrap">
+<section class="intro"><p class="eyebrow">LOCAL GUARD FORCE</p><h1>LGF 班表查詢</h1><p>公開瀏覽當期班表。管理者可登入更新班表。</p></section>
+<section class="toolbar"><div><label for="period">選擇班表</label><select id="period"><option value="">載入中…</option></select></div><p id="range" class="muted"></p></section>
+<section id="viewer" class="viewer"><div class="empty">目前沒有可顯示的班表。</div></section>
+<section id="adminPanel" class="panel hidden">
+<h2>班表管理</h2><p class="muted">上傳 PDF 時請確認起訖日期。公開檢視器只顯示 PDF 第一頁。</p>
+<form id="uploadForm"><label>班表 PDF<input type="file" id="pdfFile" accept="application/pdf" required></label>
+<div class="dates"><label>開始日期<input type="date" id="startDate" required></label><label>結束日期<input type="date" id="endDate" required></label></div>
+<button type="submit">上傳班表</button></form>
+<h3>已上傳班表</h3><div id="adminList"></div><button id="logoutBtn" class="ghost">登出管理者</button>
+</section>
+</main>
+<footer>LGF Schedule Viewer</footer>
+<div id="loginDialog" class="dialog hidden"><form id="loginForm" class="dialog-card"><button type="button" id="closeLogin" class="close">×</button><h2>管理者登入</h2><label>管理者密碼<input type="password" id="password" required autocomplete="current-password"></label><button type="submit">登入</button><p id="loginError" class="error"></p></form></div>
+<script src="app.js"></script>
+</body></html>
