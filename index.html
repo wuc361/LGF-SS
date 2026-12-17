@@ -1,1 +1,56 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10243d"><title>LGF Schedule Viewer</title><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script></head><body><header><div class="wrap"><div class="brand">LGF <span>Schedule Viewer</span></div><div class="header-actions"><span class="public-tag">管理者登入後可管理班表</span></div></div></header><main class="wrap"><section class="intro"><p class="eyebrow">LOCAL GUARD FORCE</p><h1>LGF 班表查詢</h1><p>選擇 PP 期別，瀏覽 PDF 班表。</p></section><nav class="main-tabs" aria-label="主功能"><button id="scheduleTab" class="main-tab active" type="button">班表查詢</button><button id="manageTab" class="main-tab" type="button">檔案管理</button></nav><section id="scheduleView"><section class="toolbar"><div class="selector"><label for="period">選擇 PP 班表</label><select id="period"><option value="">正在讀取班表…</option></select></div><p id="range" class="muted"></p></section><section id="sheetTabs" class="sheet-tabs" hidden></section><section id="viewer" class="viewer"><div class="empty">班表載入中…</div></section></section><section id="manageView" hidden><section id="adminPanel" class="admin-panel"><p class="eyebrow">ADMINISTRATION</p><h2>班表檔案管理</h2><p class="muted">管理者可上傳或刪除 PDF 與 Excel。PDF 供組員瀏覽；Excel 保留作為未來個人班表查詢資料。</p><div id="loginBox" class="login-box"><div class="field"><label for="adminUsername">管理帳號</label><input id="adminUsername" autocomplete="username" value="admin"></div><div class="field"><label for="adminPassword">管理密碼</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="請輸入密碼"></div><button id="loginBtn" type="button">登入管理</button></div><div id="adminTools" hidden><div class="upload-row"><div class="field"><label for="ppNumber">PP 期別</label><input id="ppNumber" type="number" min="1" max="99" placeholder="例如 26"></div><div class="field"><label for="scheduleFile">選擇班表檔案（PDF／Excel）</label><input id="scheduleFile" type="file" accept=".pdf,.xlsx,.xls"></div><button id="uploadBtn" type="button">上傳班表</button><button id="logoutBtn" class="secondary-btn" type="button">登出</button></div><div class="file-list-heading">已上傳的檔案（PDF 供瀏覽；Excel 保留備用）</div><div id="adminFiles" class="admin-files">登入後讀取檔案…</div></div><p id="adminMessage" class="admin-message" role="status"></p></section></section><p class="note">組員僅能瀏覽 PDF 班表；Excel 檔案由管理者保存，供未來個人班表查詢功能使用。檔案管理僅限管理者登入。</p></main><footer>LGF Schedule Viewer</footer><script src="app-20261217-2.js?v=4"></script></body></html>
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10243d">
+  <title>LGF Schedule Viewer</title>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap header-inner">
+      <div class="brand">LGF <span>Schedule Viewer</span></div>
+      <nav class="main-tabs" aria-label="主功能">
+        <button id="scheduleTab" class="main-tab active" type="button">班表</button>
+        <button id="manageTab" class="main-tab" type="button">管理</button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="scheduleView">
+      <section class="toolbar">
+        <div class="selector">
+          <label for="period">選擇班表</label>
+          <select id="period"><option value="">正在讀取…</option></select>
+        </div>
+      </section>
+      <section id="viewer" class="viewer"><div class="empty">班表載入中…</div></section>
+    </section>
+    <section id="manageView" hidden>
+      <section id="adminPanel" class="admin-panel">
+        <h1>檔案管理</h1>
+        <div id="loginBox" class="login-box">
+          <div class="field"><label for="adminUsername">管理帳號</label><input id="adminUsername" autocomplete="username" value="admin"></div>
+          <div class="field"><label for="adminPassword">管理密碼</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="輸入密碼"></div>
+          <button id="loginBtn" type="button">登入</button>
+        </div>
+        <div id="adminTools" hidden>
+          <div class="upload-row">
+            <div class="field"><label for="ppNumber">PP 期別</label><input id="ppNumber" type="number" min="1" max="99" placeholder="例如 26"></div>
+            <div class="field file-field"><label for="scheduleFile">選擇檔案</label><input id="scheduleFile" type="file" accept=".pdf,.xlsx,.xls"></div>
+            <button id="uploadBtn" type="button">上傳</button>
+            <button id="logoutBtn" class="secondary-btn" type="button">登出</button>
+          </div>
+          <div class="file-list-heading">已上傳檔案</div>
+          <div id="adminFiles" class="admin-files">讀取中…</div>
+        </div>
+        <p id="adminMessage" class="admin-message" role="status"></p>
+      </section>
+    </section>
+  </main>
+  <footer>LOCAL GUARD FORCE</footer>
+  <script src="app-20261217-2.js?v=5"></script>
+</body>
+</html>
