@@ -62,3 +62,16 @@ footer{text-align:center;padding:20px;color:#9aa7b6;font-size:11px;letter-spacin
  .upload-row .field,.file-field{width:100%;min-width:0}
  .upload-row button{width:100%}
 }
+
+.info-panel{background:#fff;border:1px solid #e0e7ef;border-radius:16px;box-shadow:0 8px 28px #1d35570b;padding:26px;max-width:1000px;margin:0 auto}
+.info-panel h1{font-size:25px;margin:0 0 22px;color:#142a43}
+.info-section{margin:0 0 28px}
+.info-section h2{font-size:19px;color:#263a51;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid #e8edf3}
+.info-note,.source-note{font-size:14px;line-height:1.75;color:#64748b}
+.policy-placeholder{padding:16px;border:1px dashed #cbd5e1;border-radius:10px;color:#64748b;background:#f8fafc;font-size:14px}
+.holiday-list{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+.holiday-row{display:grid;grid-template-columns:105px 66px 1fr;align-items:center;gap:8px;padding:12px 4px;border-bottom:1px solid #edf1f5;font-size:14px}
+.holiday-row strong{color:#20364f;font-variant-numeric:tabular-nums}
+.holiday-weekday{color:#9a713b;font-weight:700}
+.source-note{font-size:12px;margin-top:12px}
+@media(max-width:700px){.info-panel{padding:18px}.holiday-list{grid-template-columns:1fr}.holiday-row{grid-template-columns:100px 58px 1fr;font-size:13px;padding:11px 2px}.info-panel h1{font-size:21px}}
