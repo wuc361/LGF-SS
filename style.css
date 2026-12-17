@@ -69,9 +69,12 @@ footer{text-align:center;padding:20px;color:#9aa7b6;font-size:11px;letter-spacin
 .info-section h2{font-size:19px;color:#263a51;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid #e8edf3}
 .info-note,.source-note{font-size:14px;line-height:1.75;color:#64748b}
 .policy-placeholder{padding:16px;border:1px dashed #cbd5e1;border-radius:10px;color:#64748b;background:#f8fafc;font-size:14px}
+ .holiday-legend{font-size:14px;color:#475569;margin:10px 0 14px}
+.holiday-legend strong{display:inline-block;color:#9a713b;min-width:18px}
 .holiday-list{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
-.holiday-row{display:grid;grid-template-columns:105px 66px 1fr;align-items:center;gap:8px;padding:12px 4px;border-bottom:1px solid #edf1f5;font-size:14px}
+.holiday-row{display:grid;grid-template-columns:105px 66px 1fr 34px;align-items:center;gap:8px;padding:12px 4px;border-bottom:1px solid #edf1f5;font-size:14px}
+.holiday-type{text-align:right;color:#9a713b;font-weight:800;letter-spacing:.03em}
 .holiday-row strong{color:#20364f;font-variant-numeric:tabular-nums}
 .holiday-weekday{color:#9a713b;font-weight:700}
 .source-note{font-size:12px;margin-top:12px}
-@media(max-width:700px){.info-panel{padding:18px}.holiday-list{grid-template-columns:1fr}.holiday-row{grid-template-columns:100px 58px 1fr;font-size:13px;padding:11px 2px}.info-panel h1{font-size:21px}}
+@media(max-width:700px){.info-panel{padding:18px}.holiday-list{grid-template-columns:1fr}.holiday-row{grid-template-columns:92px 54px 1fr 30px;font-size:13px;padding:11px 2px}.info-panel h1{font-size:21px}}
