@@ -15,6 +15,7 @@
       <nav class="main-tabs" aria-label="主功能">
         <button id="scheduleTab" class="main-tab active" type="button">班表</button>
         <button id="manageTab" class="main-tab" type="button">管理</button>
+        <button id="infoTab" class="main-tab" type="button">請假規範與假日</button>
       </nav>
     </div>
   </header>
@@ -27,6 +28,22 @@
         </div>
       </section>
       <section id="viewer" class="viewer"><div class="empty">班表載入中…</div></section>
+    </section>
+    <section id="infoView" hidden>
+      <div class="info-panel">
+        <h1>請假規範與國定假日</h1>
+        <section class="info-section">
+          <h2>請假規範</h2>
+          <p class="info-note">本區將依 LGF 現行正式規定整理。請提供目前使用的請假規範文件或文字，在收到並核對前，不列入未經確認的假別、申請期限或應備文件。</p>
+          <div class="policy-placeholder">等待管理規定文件提供後更新</div>
+        </section>
+        <section class="info-section">
+          <h2>2027 年台灣政府行政機關假日參考</h2>
+          <p class="info-note">依行政院人事行政總處核定之 116 年（2027 年）政府行政機關辦公日曆整理。此表為參考資料，不代表 LGF 排班或請假規定；特殊機關及民間機構可能另有適用規定。</p>
+          <div id="holidayList" class="holiday-list"></div>
+          <p class="source-note">資料來源：行政院人事行政總處 2027 年政府行政機關辦公日曆表。</p>
+        </section>
+      </div>
     </section>
     <section id="manageView" hidden>
       <section id="adminPanel" class="admin-panel">
