@@ -1,0 +1,89 @@
+{
+  "holidays": [
+    {
+      "date": "2027-01-01",
+      "name": "New Year’s Day",
+      "type": "***"
+    },
+    {
+      "date": "2027-01-18",
+      "name": "Birthday of Martin Luther King, Jr.",
+      "type": "*"
+    },
+    {
+      "date": "2027-02-04",
+      "name": "Lunar New Year (Feb 4–10)",
+      "type": "**"
+    },
+    {
+      "date": "2027-02-15",
+      "name": "Washington’s Birthday",
+      "type": "*"
+    },
+    {
+      "date": "2027-03-01",
+      "name": "Observed Peace Memorial Day",
+      "type": "**"
+    },
+    {
+      "date": "2027-04-05",
+      "name": "Tomb Sweeping Day",
+      "type": "**"
+    },
+    {
+      "date": "2027-04-06",
+      "name": "Observed Children’s Day",
+      "type": "**"
+    },
+    {
+      "date": "2027-05-31",
+      "name": "Memorial Day",
+      "type": "*"
+    },
+    {
+      "date": "2027-06-09",
+      "name": "Dragon Boat Festival",
+      "type": "**"
+    },
+    {
+      "date": "2027-06-18",
+      "name": "Juneteenth",
+      "type": "*"
+    },
+    {
+      "date": "2027-07-05",
+      "name": "Independence Day",
+      "type": "*"
+    },
+    {
+      "date": "2027-09-06",
+      "name": "Labor Day",
+      "type": "*"
+    },
+    {
+      "date": "2027-09-15",
+      "name": "Mid-Autumn Festival",
+      "type": "**"
+    },
+    {
+      "date": "2027-10-11",
+      "name": "Columbus Day + Taiwan National Day",
+      "type": "***"
+    },
+    {
+      "date": "2027-11-11",
+      "name": "Veterans Day",
+      "type": "*"
+    },
+    {
+      "date": "2027-11-25",
+      "name": "Thanksgiving Day",
+      "type": "*"
+    },
+    {
+      "date": "2027-12-24",
+      "name": "Christmas Day + Constitution Day",
+      "type": "***"
+    }
+  ]
+}
