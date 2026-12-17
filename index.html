@@ -9,12 +9,18 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
-<header><div class="wrap"><div class="brand">LGF <span>Schedule Viewer</span></div><span class="public-tag">PUBLIC VIEW</span></div></header>
+<header><div class="wrap"><div class="brand">LGF <span>Schedule Viewer</span></div><div class="header-actions"><span class="public-tag">PUBLIC VIEW</span><button id="loginBtn" class="small-btn">管理者登入</button><span id="adminStatus" class="admin-status" hidden>管理者：wuc361</span><button id="logoutBtn" class="small-btn secondary" hidden>登出</button></div></div></header>
 <main class="wrap">
 <section class="intro"><p class="eyebrow">LOCAL GUARD FORCE</p><h1>LGF 班表查詢</h1><p>選擇班表期間，查看當期 LGF 班表。</p></section>
+<section id="adminPanel" class="admin-panel" hidden>
+<div class="admin-heading"><div><p class="eyebrow">ADMINISTRATION</p><h2>班表管理</h2><p class="muted">僅限授權管理者上傳或刪除 PDF。</p></div></div>
+<div class="upload-row"><label for="pdfFile">選擇班表 PDF</label><input id="pdfFile" type="file" accept=".pdf,application/pdf"><button id="uploadBtn">上傳 PDF</button></div>
+<p id="adminMessage" class="admin-message" role="status"></p>
+<div class="file-list-heading">已上傳的班表</div><div id="adminFiles" class="admin-files"><p class="muted">正在讀取檔案…</p></div>
+</section>
 <section class="toolbar"><div class="selector"><label for="period">選擇班表期間</label><select id="period"><option value="">正在讀取班表…</option></select></div><p id="range" class="muted"></p></section>
 <section id="viewer" class="viewer"><div class="empty">班表載入中…</div></section>
-<p class="note">本頁僅顯示 PDF 第一頁。班表檔案由管理者直接透過 GitHub 維護。</p>
+<p class="note">本頁僅顯示 PDF 第一頁；管理者可直接在本網站管理班表 PDF。</p>
 </main>
 <footer>LGF Schedule Viewer</footer>
 <script src="app.js"></script>
