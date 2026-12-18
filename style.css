@@ -178,3 +178,6 @@ footer{text-align:center;padding:20px;color:#9aa7b6;font-size:11px;letter-spacin
 .guard-combined-table .sunday-column.holiday-column{background:#edc5d8!important;color:#74113e!important}
 .guard-combined-table thead .weekday-row th:nth-child(2),
 .guard-combined-table thead .weekday-row th:nth-child(9){background:#f7d9bd!important;color:#8a3412!important}
+
+/* AL / SL leave codes */
+.guard-combined-table td.leave-code{background:#12345a!important;color:#fff!important;font-weight:850!important;}
