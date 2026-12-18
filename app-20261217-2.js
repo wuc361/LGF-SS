@@ -74,9 +74,11 @@ async function searchGuardSchedules(){
    const scroll=document.createElement("div");scroll.className="excel-search-scroll";
    const table=document.createElement("table");table.className="guard-excel-table";
    const thead=document.createElement("thead"),head=document.createElement("tr");
-   const dateLabel=document.createElement("th");dateLabel.textContent="日期";head.append(dateLabel);
+   const dateLabel=document.createElement("th");dateLabel.textContent="日期";dateLabel.rowSpan=2;head.append(dateLabel);
+   const weekdayHead=document.createElement("tr");weekdayHead.className="weekday-row";
+   group.dates.forEach(x=>{const th=document.createElement("th");th.textContent=x.date?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][x.date.getDay()]:"—";weekdayHead.append(th);});
    group.dates.forEach(x=>{const th=document.createElement("th");th.textContent=x.date?(x.date.getMonth()+1)+"/"+x.date.getDate():"—";head.append(th);});
-   thead.append(head);table.append(thead);const tbody=document.createElement("tbody");
+   thead.append(weekdayHead,head);table.append(thead);const tbody=document.createElement("tbody");
    group.rows.forEach(row=>{const tr=document.createElement("tr"),th=document.createElement("th");th.textContent="班別";tr.append(th);row.cells.forEach(x=>{const td=document.createElement("td");td.textContent=x.value||"—";tr.append(td);});tbody.append(tr);});
    table.append(tbody);scroll.append(table);section.append(scroll);grid.append(section);
   });
