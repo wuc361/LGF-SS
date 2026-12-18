@@ -15,7 +15,7 @@
       <nav class="main-tabs" aria-label="主功能">
         <button id="scheduleTab" class="main-tab active" type="button">班表</button>
         <button id="infoTab" class="main-tab" type="button">TW&US</button>
-        <button id="manageTab" class="main-tab" type="button">管理</button>
+        <button id="manageTab" class="main-tab" type="button">管理</button><button id="searchTab" class="main-tab" type="button">查詢班表</button>
       </nav>
     </div>
   </header>
@@ -25,11 +25,6 @@
         <div class="selector">
           <label for="period">選擇班表</label>
           <select id="period"><option value="">正在讀取…</option></select>
-        </div>
-        <div class="schedule-search">
-          <label for="guardSearch">查詢人員未來班表</label>
-          <div class="search-controls"><input id="guardSearch" type="search" placeholder="輸入姓名，例如 Yao, James" autocomplete="off"><button id="guardSearchBtn" type="button">搜尋</button></div>
-          <div id="guardSearchResults" class="guard-search-results" aria-live="polite"></div>
         </div>
       </section>
       <section id="viewer" class="viewer"><div class="empty">班表載入中…</div></section>
@@ -47,6 +42,7 @@
         </section>
       </div>
     </section>
+    <section id="searchView" hidden><section class="search-panel"><h1>人員班表查詢</h1><p class="search-intro">輸入姓名後，系統會依 PP 期別整理該員完整班表；每個 PP 以類似 Excel 的日期欄位呈現。</p><div class="schedule-search"><label for="guardSearch">查詢人員</label><div class="search-controls"><input id="guardSearch" type="search" placeholder="輸入姓名，例如 Yao, James" autocomplete="off"><button id="guardSearchBtn" type="button">搜尋</button></div></div><div id="guardSearchResults" class="guard-search-results" aria-live="polite"></div></section></section>
     <section id="manageView" hidden>
       <section id="adminPanel" class="admin-panel">
         <h1>檔案管理</h1>
@@ -70,6 +66,6 @@
     </section>
   </main>
   <footer>LOCAL GUARD FORCE</footer>
-  <script src="app-20261217-2.js?v=11"></script>
+  <script src="app-20261217-2.js?v=12"></script>
 </body>
 </html>
