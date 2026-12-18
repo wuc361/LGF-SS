@@ -7,7 +7,7 @@ function renderHolidayAdmin(){const host=$("holidayAdminList");if(!host)return;h
 async function saveHolidays(){const payload={holidays:holidayDates};await adminRequest("/api/holidays",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});renderHolidayList();renderHolidayAdmin();$("holidayForm").reset();$("holidayOriginalDate").value="";$("holidaySaveBtn").textContent="新增假日";msg("假日資料已儲存，公開頁面已更新。");}
 const uploadTimeCache=new Map();
 async function getUploadTime(name){if(uploadTimeCache.has(name))return uploadTimeCache.get(name);try{const path="schedules/"+name;const r=await fetch("https://api.github.com/repos/"+OWNER+"/"+REPO+"/commits?path="+encodeURIComponent(path)+"&per_page=1",{headers:{Accept:"application/vnd.github+json"}});if(!r.ok)throw Error("GitHub API "+r.status);const data=await r.json();const iso=data?.[0]?.commit?.committer?.date||data?.[0]?.commit?.author?.date;if(!iso)throw Error("沒有上傳時間");const d=new Date(iso);const label=new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(d).replace("/","/");uploadTimeCache.set(name,label);return label;}catch(e){return "時間讀取中";}}
-async function updateUploadLabels(){const options=[...$("period").options];for(const o of options){const f=schedules[+o.value];if(!f)continue;const t=await getUploadTime(f.name);o.textContent="PP"+f.pp+" - "+t;}const rows=[...$("adminFiles").children];for(const row of rows){const n=row.querySelector("strong");if(!n)continue;const name=n.dataset.filename||n.textContent;const t=await getUploadTime(name);n.textContent=name.replace(/\\.(xlsx?|pdf)$/i,"")+" - "+t+" ("+name.split(".").pop().toUpperCase()+")";}}
+async function updateUploadLabels(){const options=[...$("period").options];for(const o of options){const f=schedules[+o.value];if(!f)continue;const t=await getUploadTime(f.name);o.textContent="PP"+f.pp+" - "+t;}const rows=[...$("adminFiles").children];for(const row of rows){const n=row.querySelector("strong");if(!n)continue;const name=n.dataset.filename||n.textContent;const t=await getUploadTime(name);n.textContent=name.replace(/\.(xlsx?|pdf)$/i,"")+" - "+t+" ("+name.split(".").pop().toUpperCase()+")";}}
 const dateLabel=d=>new Intl.DateTimeFormat("zh-TW",{year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
 function cellDate(c){if(!c||c.v==null)return null;if(typeof c.v==="number"){const p=XLSX.SSF.parse_date_code(c.v);return p&&p.y?new Date(p.y,p.m-1,p.d):null;}const s=String(c.w||c.v);let m=s.match(/(20\d{2})[\/-年](\d{1,2})[\/-月](\d{1,2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3]);m=s.match(/(\d{1,2})[\/-](\d{1,2})/);return m?new Date(new Date().getFullYear(),+m[1]-1,+m[2]):null;}
 function sheetDates(wb){const ws=wb.Sheets[wb.SheetNames[0]],ds=[];for(let c=5;c<=18;c++){const d=cellDate(ws[XLSX.utils.encode_cell({r:0,c})]);if(d)ds.push(d);}if(ds.length<2)return null;ds.sort((a,b)=>a-b);return {start:ds[0],end:ds.at(-1)};}
@@ -19,7 +19,7 @@ async function loadExcelFileList(force=false){
    if(!r.ok)throw Error("Excel 檔案清單讀取失敗（HTTP "+r.status+"）");
    const data=await r.json();
    if(!Array.isArray(data.files))throw Error("Excel 檔案清單格式錯誤");
-   excelFiles=data.files.filter(f=>f&&/^PP[0-9]+\\.xlsx?$/i.test(f.name));
+   excelFiles=data.files.filter(f=>f&&/^PP[0-9]+\.xlsx?$/i.test(f.name));
    excelPeriods=[...new Set(excelFiles.map(f=>Number(f.name.match(/^PP([0-9]+)/i)?.[1])).filter(Number.isFinite))].sort((a,b)=>b-a);
    return excelFiles;
   })().catch(e=>{excelFileListPromise=null;throw e;});
@@ -73,7 +73,7 @@ function renderFullExcelSchedule(ws,pp){
    const cell=ws[XLSX.utils.encode_cell({r:rr,c:col})],td=document.createElement("td");
    const merge=mergeStarts.get(rr+","+col);if(merge){td.rowSpan=merge.e.r-merge.s.r+1;td.colSpan=merge.e.c-merge.s.c+1;}
    const raw=String(cell?.w??cell?.v??"").trim();
-   td.textContent=(col===2||!/^[0-9]+(?:\\.[0-9]+)?$/.test(raw))?raw:"";
+   td.textContent=(col===2||!/^[0-9]+(?:\.[0-9]+)?$/.test(raw))?raw:"";
    td.style.cssText=cssCell(cell);
    const width=ws["!cols"]?.[col]?.wpx;if(width)td.style.width=width+"px";
    if(col>=5&&col<=18&&sundayCols.has(col))td.classList.add("excel-sunday");
