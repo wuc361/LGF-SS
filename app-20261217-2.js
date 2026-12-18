@@ -35,12 +35,11 @@ $("uploadBtn").onclick=async()=>{const files=[...$("scheduleFile").files];if(!fi
 
 function holidayInfoForDate(date){
  if(!date)return null;
- const key=date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
+ const target=new Date(date.getFullYear(),date.getMonth(),date.getDate());
  for(const h of holidayDates){
   const start=new Date(h.date+"T12:00:00"),end=new Date(start);
-  const span=(h.name.match(/\\((?:Feb|Jan|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\s+\\d+[-–](?:\\d+)\\)/i));
-  if(span){const m=span[0].match(/\\((?:\\w+)\\s+(\\d+)[-–](\\d+)\\)/);if(m)end.setDate(start.getDate()+(+m[2]-+m[1]));}
-  const target=new Date(date.getFullYear(),date.getMonth(),date.getDate());
+  const m=String(h.name||"").match(/\(([A-Za-z]+)\s+(\d+)\s*[–-]\s*(\d+)\)/);
+  if(m){const months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];const mi=months.findIndex(v=>v.toLowerCase()===m[1].slice(0,3).toLowerCase());if(mi>=0){start.setMonth(mi,+m[2]);end.setMonth(mi,+m[3]);}}
   if(target>=new Date(start.getFullYear(),start.getMonth(),start.getDate())&&target<=new Date(end.getFullYear(),end.getMonth(),end.getDate()))return h;
  }
  return null;
@@ -88,8 +87,8 @@ async function searchGuardSchedules(){
    const ppCell=document.createElement("th");ppCell.colSpan=15;ppCell.textContent="PP"+group.pp+"　　POST："+(group.rows[0]?.label||"—");ppRow.append(ppCell);tbody.append(ppRow);
    const dateRow=document.createElement("tr");dateRow.className="pp-date-row";
    const dateTitle=document.createElement("th");dateTitle.textContent="日期";dateRow.append(dateTitle);
-   group.dates.forEach(x=>{const td=document.createElement("td");td.textContent=x.date?(x.date.getMonth()+1)+"/"+x.date.getDate():"";if(x.date){if(x.date.getDay()===0)td.classList.add("sunday-cell");const holiday=holidayInfoForDate(x.date);if(holiday){td.classList.add("holiday-cell");td.title=holiday.name+" ("+holiday.type+")";}}dateRow.append(td);});tbody.append(dateRow);
-   group.rows.forEach(row=>{const tr=document.createElement("tr"),th=document.createElement("th");th.textContent="班別";tr.append(th);row.cells.forEach(x=>{const td=document.createElement("td");const raw=String(x.value??"").trim();td.textContent=/^\\d+$/.test(raw)?"":raw;if(x.date){if(x.date.getDay()===0)td.classList.add("sunday-cell");const holiday=holidayInfoForDate(x.date);if(holiday){td.classList.add("holiday-cell");td.title=holiday.name+" ("+holiday.type+")";}}tr.append(td);});tbody.append(tr);});
+   group.dates.forEach((x,i)=>{const td=document.createElement("td");td.textContent=x.date?(x.date.getMonth()+1)+"/"+x.date.getDate():"";if(i===0||i===7)td.classList.add("sunday-column");const holiday=holidayInfoForDate(x.date);if(holiday){td.classList.add("holiday-column");td.title=holiday.name+" ("+holiday.type+")";}dateRow.append(td);});tbody.append(dateRow);
+   group.rows.forEach(row=>{const tr=document.createElement("tr"),th=document.createElement("th");th.textContent="班別";tr.append(th);row.cells.forEach((x,i)=>{const td=document.createElement("td");const raw=String(x.value??"").trim();td.textContent=/^\\d+$/.test(raw)?"":raw;if(i===0||i===7)td.classList.add("sunday-column");const holiday=holidayInfoForDate(x.date);if(holiday){td.classList.add("holiday-column");td.title=holiday.name+" ("+holiday.type+")";}tr.append(td);});tbody.append(tr);});});
   });
   table.append(tbody);scroll.append(table);host.append(scroll);
  }catch(e){host.textContent="查詢失敗："+e.message;}finally{button.disabled=false;}
