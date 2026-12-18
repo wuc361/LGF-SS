@@ -63,8 +63,8 @@ function renderFullExcelSchedule(ws,pp){
  table.className="excel-grid full-excel-grid";const body=document.createElement("tbody");
  const merges=ws["!merges"]||[],covered=new Set(),mergeStarts=new Map();
  merges.forEach(m=>{if(m.s.r<=64&&m.e.r>=0&&m.s.c<=20&&m.e.c>=1){mergeStarts.set(m.s.r+","+m.s.c,m);for(let rr=m.s.r;rr<=m.e.r;rr++)for(let cc=m.s.c;cc<=m.e.c;cc++)if(rr!==m.s.r||cc!==m.s.c)covered.add(rr+","+cc);}});
- const holidayCols=new Set(),sundayCols=new Set();
- for(let col=5;col<=18;col++){const d=cellDate(ws[XLSX.utils.encode_cell({r:0,c:col})]);if(d){if(d.getDay()===0)sundayCols.add(col);if(holidayInfoForDate(d))holidayCols.add(col);}}
+ const holidayCols=new Set(),sundayCols=new Set([5,12]);
+ for(let col=5;col<=18;col++){const d=cellDate(ws[XLSX.utils.encode_cell({r:0,c:col})]);if(d&&holidayInfoForDate(d))holidayCols.add(col);}
  for(let rr=0;rr<=64;rr++){
   const tr=document.createElement("tr"),height=ws["!rows"]?.[rr]?.hpt;if(height)tr.style.height=height+"pt";
   for(let col=1;col<=20;col++){
