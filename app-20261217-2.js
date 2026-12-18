@@ -9,7 +9,7 @@ const uploadTimeCache=new Map();
 async function getUploadTime(name){if(uploadTimeCache.has(name))return uploadTimeCache.get(name);try{const path="schedules/"+name;const r=await fetch("https://api.github.com/repos/"+OWNER+"/"+REPO+"/commits?path="+encodeURIComponent(path)+"&per_page=1",{headers:{Accept:"application/vnd.github+json"}});if(!r.ok)throw Error("GitHub API "+r.status);const data=await r.json();const iso=data?.[0]?.commit?.committer?.date||data?.[0]?.commit?.author?.date;if(!iso)throw Error("沒有上傳時間");const d=new Date(iso);const label=new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(d).replace("/","/");uploadTimeCache.set(name,label);return label;}catch(e){return "時間讀取中";}}
 async function updateUploadLabels(){const options=[...$("period").options];for(const o of options){const f=schedules[+o.value];if(!f)continue;const t=await getUploadTime(f.name);o.textContent="PP"+f.pp+" - "+t;}const rows=[...$("adminFiles").children];for(const row of rows){const n=row.querySelector("strong");if(!n)continue;const name=n.dataset.filename||n.textContent;const t=await getUploadTime(name);n.textContent=name.replace(/\.(xlsx?|pdf)$/i,"")+" - "+t+" ("+name.split(".").pop().toUpperCase()+")";}}
 const dateLabel=d=>new Intl.DateTimeFormat("zh-TW",{year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
-function cellDate(c){if(!c||c.v==null)return null;if(typeof c.v==="number"){const p=XLSX.SSF.parse_date_code(c.v);return p&&p.y?new Date(p.y,p.m-1,p.d):null;}const s=String(c.w||c.v);let m=s.match(/(20\d{2})[\/-年](\d{1,2})[\/-月](\d{1,2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3]);m=s.match(/(\d{1,2})[\/-](\d{1,2})/);if(!m)return null;const month=+m[1],day=+m[2],known=holidayDates.find(h=>{const p=String(h.date||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);return p&&+p[2]===month&&+p[3]===day;});return new Date(known?+known.date.slice(0,4):new Date().getFullYear(),month-1,day);}
+function cellDate(c){if(!c||c.v==null)return null;if(c.v instanceof Date&&!Number.isNaN(c.v.getTime()))return new Date(c.v.getFullYear(),c.v.getMonth(),c.v.getDate());if(typeof c.v==="number"){const p=XLSX.SSF.parse_date_code(c.v);return p&&p.y?new Date(p.y,p.m-1,p.d):null;}const s=String(c.w||c.v).trim();let m=s.match(/(20\d{2})[\/-年](\d{1,2})[\/-月](\d{1,2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3]);m=s.match(/(\d{1,2})[\/-](\d{1,2})/);if(!m)return null;const month=+m[1],day=+m[2],known=holidayDates.find(h=>{const p=String(h.date||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);return p&&+p[2]===month&&+p[3]===day;});return new Date(known?+known.date.slice(0,4):new Date().getFullYear(),month-1,day);}
 function sheetDates(wb){const ws=wb.Sheets[wb.SheetNames[0]],ds=[];for(let c=5;c<=18;c++){const d=cellDate(ws[XLSX.utils.encode_cell({r:0,c})]);if(d)ds.push(d);}if(ds.length<2)return null;ds.sort((a,b)=>a-b);return {start:ds[0],end:ds.at(-1)};}
 let excelFileListPromise=null;
 async function loadExcelFileList(force=false){
@@ -54,32 +54,9 @@ async function showExcelSchedule(){
   const file=excelFiles.find(f=>Number(f.name.match(/^PP([0-9]+)/i)?.[1])===Number(pp));if(!file)throw Error("找不到 Excel 檔案");const r=await fetch(ADMIN_API+"/public/excel-file?name="+encodeURIComponent(file.name),{cache:"no-store"});
   if(!r.ok)throw Error("找不到 PP"+pp+" 對應的 Excel 檔案。");
   const wb=XLSX.read(await r.arrayBuffer(),{type:"array",cellDates:true}),ws=wb.Sheets[wb.SheetNames[0]];
-  activeExcelSheet=ws;populateExcelMembers(ws);renderFullExcelSchedule(ws,pp);
+  renderFullExcelSchedule(ws,pp);
  }catch(e){host.textContent="Excel 班表讀取失敗："+e.message;}
 }
-function populateExcelMembers(ws){
- const sel=$("excelMember"),result=$("excelMemberResult");if(!sel)return;
- const previous=sel.value,names=[];
- for(let rr=1;rr<=64;rr++){const c=ws[XLSX.utils.encode_cell({r:rr,c:1})],name=String(c?.w??c?.v??"").trim();if(name&&!/^(姓名|name|班別|post)$/i.test(name)&&!/^\\d+(?:\\.\\d+)?$/.test(name)&&!names.some(x=>x.row===rr))names.push({row:rr,name});}
- sel.replaceChildren();const first=document.createElement("option");first.value="";first.textContent="請選擇成員";sel.append(first);
- names.forEach(x=>{const o=document.createElement("option");o.value=String(x.row);o.textContent=x.name;sel.append(o);});
- sel.value=names.some(x=>String(x.row)===previous)?previous:"";result.hidden=true;result.replaceChildren();if(sel.value)renderExcelMember(sel.value);
-}
-function renderExcelMember(rowNumber){
- const ws=activeExcelSheet,sel=$("excelMember"),host=$("excelMemberResult");if(!ws||!rowNumber||!host)return;
- const rr=Number(rowNumber),name=String(ws[XLSX.utils.encode_cell({r:rr,c:1})]?.w??ws[XLSX.utils.encode_cell({r:rr,c:1})]?.v??"").trim();
- const table=document.createElement("table");table.className="excel-member-table";
- const head=document.createElement("thead"),hr=document.createElement("tr");
- ["成員","日期","星期","值班狀況"].forEach(t=>{const th=document.createElement("th");th.textContent=t;hr.append(th);});head.append(hr);table.append(head);
- const body=document.createElement("tbody");
- for(let col=5;col<=18;col++){const d=cellDate(ws[XLSX.utils.encode_cell({r:0,c:col})]);if(!d)continue;const cell=ws[XLSX.utils.encode_cell({r:rr,c:col})],value=String(cell?.w??cell?.v??"").trim(),tr=document.createElement("tr");
-  const vals=[name,(d.getMonth()+1)+"/"+d.getDate(),"星期"+weekdayNames[d.getDay()],value||"—"];
-  vals.forEach((v,i)=>{const td=document.createElement("td");td.textContent=v;if(i===1&&holidayInfoForDate(d)){td.classList.add("excel-holiday");td.title=holidayInfoForDate(d).name;}if(i===3&&/^(AL|SL)$/i.test(value))td.classList.add("excel-leave-code");tr.append(td);});
-  if(d.getDay()===0||holidayInfoForDate(d))tr.classList.add("excel-member-holiday-row");body.append(tr);
- }
- table.append(body);host.replaceChildren();const title=document.createElement("h3");title.textContent=name+"｜PP"+$("excelPeriod").value+" 值班狀況";host.append(title,table);host.hidden=false;
-}
-$("excelMember").onchange=()=>renderExcelMember($("excelMember").value);
 function renderFullExcelSchedule(ws,pp){
  const host=$("excelViewer");host.replaceChildren();
  const table=document.createElement("table");
