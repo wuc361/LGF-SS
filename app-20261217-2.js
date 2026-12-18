@@ -11,7 +11,22 @@ async function updateUploadLabels(){const options=[...$("period").options];for(c
 const dateLabel=d=>new Intl.DateTimeFormat("zh-TW",{year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
 function cellDate(c){if(!c||c.v==null)return null;if(typeof c.v==="number"){const p=XLSX.SSF.parse_date_code(c.v);return p&&p.y?new Date(p.y,p.m-1,p.d):null;}const s=String(c.w||c.v);let m=s.match(/(20\d{2})[\/-年](\d{1,2})[\/-月](\d{1,2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3]);m=s.match(/(\d{1,2})[\/-](\d{1,2})/);return m?new Date(new Date().getFullYear(),+m[1]-1,+m[2]):null;}
 function sheetDates(wb){const ws=wb.Sheets[wb.SheetNames[0]],ds=[];for(let c=5;c<=18;c++){const d=cellDate(ws[XLSX.utils.encode_cell({r:0,c})]);if(d)ds.push(d);}if(ds.length<2)return null;ds.sort((a,b)=>a-b);return {start:ds[0],end:ds.at(-1)};}
-async function getScheduleRange(pp){try{const file=excelFiles.find(f=>Number(f.name.match(/^PP([0-9]+)/i)?.[1])===Number(pp));if(!file)return null;const r=await fetch(ADMIN_API+"/public/excel-file?name="+encodeURIComponent(file.name),{cache:"no-store"});if(!r.ok)return null;const wb=XLSX.read(await r.arrayBuffer(),{type:"array",cellDates:true});return sheetDates(wb);}catch{return null;}}
+let excelFileListPromise=null;
+async function loadExcelFileList(force=false){
+ if(force||!excelFileListPromise){
+  excelFileListPromise=(async()=>{
+   const r=await fetch(ADMIN_API+"/public/excel-files",{cache:"no-store"});
+   if(!r.ok)throw Error("Excel 檔案清單讀取失敗（HTTP "+r.status+"）");
+   const data=await r.json();
+   if(!Array.isArray(data.files))throw Error("Excel 檔案清單格式錯誤");
+   excelFiles=data.files.filter(f=>f&&/^PP[0-9]+\\.xlsx?$/i.test(f.name));
+   excelPeriods=[...new Set(excelFiles.map(f=>Number(f.name.match(/^PP([0-9]+)/i)?.[1])).filter(Number.isFinite))].sort((a,b)=>b-a);
+   return excelFiles;
+  })().catch(e=>{excelFileListPromise=null;throw e;});
+ }
+ return excelFileListPromise;
+}
+async function getScheduleRange(pp){try{await loadExcelFileList();const file=excelFiles.find(f=>Number(f.name.match(/^PP([0-9]+)/i)?.[1])===Number(pp));if(!file)return null;const r=await fetch(ADMIN_API+"/public/excel-file?name="+encodeURIComponent(file.name),{cache:"no-store"});if(!r.ok)return null;const wb=XLSX.read(await r.arrayBuffer(),{type:"array",cellDates:true});return sheetDates(wb);}catch(e){console.warn("讀取 Excel 日期範圍失敗：",e);return null;}}
 async function chooseNearestSchedule(){if(!schedules.length)return 0;const anchors=[];for(const f of schedules){const range=await getScheduleRange(f.pp);if(range)anchors.push({pp:+f.pp,...range});}if(!anchors.length)return 0;const today=new Date();today.setHours(0,0,0,0);const ranked=schedules.map(f=>{let range=anchors.find(x=>x.pp===+f.pp);if(!range){const near=anchors.reduce((best,x)=>Math.abs(x.pp-(+f.pp))<Math.abs(best.pp-(+f.pp))?x:best,anchors[0]);const offset=(+f.pp-near.pp)*14;range={start:new Date(near.start),end:new Date(near.end)};range.start.setDate(range.start.getDate()+offset);range.end.setDate(range.end.getDate()+offset);}const distance=today<range.start?range.start-today:today>range.end?today-range.end:0;return {pp:+f.pp,distance};});const best=ranked.sort((a,b)=>a.distance-b.distance||a.pp-b.pp)[0];return schedules.findIndex(x=>+x.pp===best.pp);}
 async function loadSchedules(){try{const r=await fetch(ADMIN_API+"/public/files",{cache:"no-store"});if(r.status===404){empty("目前沒有 PDF 班表，請管理者上傳 PDF。");return;}if(!r.ok)throw Error();const data=await r.json();const fs=data.files||[];schedules=fs.map(f=>({...f,pp:f.name.match(/^PP([0-9]+)/i)[1]})).sort((a,b)=>+b.pp-+a.pp);const sel=$("period");sel.replaceChildren();if(!schedules.length){empty("目前沒有已上傳的 PDF 班表。");return;}schedules.forEach((f,i)=>{const o=document.createElement("option");o.value=i;o.textContent="PP"+f.pp+" - 上傳時間讀取中";sel.append(o);});sel.value=String(await chooseNearestSchedule());showSelected();updateUploadLabels();}catch(e){empty("目前無法讀取班表，請稍後重新整理。");}}
 function empty(t){$("period").innerHTML='<option value="">目前沒有班表</option>';$("viewer").textContent=t;}
@@ -24,10 +39,7 @@ async function loadExcelSchedule(){
  const sel=$("excelPeriod"),host=$("excelViewer");if(!sel||!host)return;
  const current=sel.value;
  try{
-  const r=await fetch(ADMIN_API+"/public/excel-files",{cache:"no-store"});
-  if(!r.ok)throw Error("無法取得 Excel 檔案清單（GitHub "+r.status+"）。");
-  const listing=await r.json();excelFiles=listing.files||[];
-  excelPeriods=[...new Set(excelFiles.map(f=>Number(f.name.match(/^PP([0-9]+)/i)?.[1])).filter(Number.isFinite))].sort((a,b)=>b-a);
+  await loadExcelFileList(true);
   sel.replaceChildren();
   excelPeriods.forEach(pp=>{const o=document.createElement("option");o.value=pp;o.textContent="PP"+pp;sel.append(o);});
   if(!excelPeriods.length){host.textContent="目前沒有找到 Excel 班表，請確認 schedules 資料夾內已上傳 PPxx.xlsx。";return;}
@@ -36,6 +48,7 @@ async function loadExcelSchedule(){
  }catch(e){host.textContent="Excel 檔案清單讀取失敗："+e.message;}
 }
 async function showExcelSchedule(){
+ await loadExcelFileList();
  const pp=$("excelPeriod").value,host=$("excelViewer");if(!pp)return;
  host.textContent="正在讀取 PP"+pp+" Excel 班表…";
  try{
@@ -107,6 +120,7 @@ async function searchGuardSchedules(){
  const button=$("guardSearchBtn");button.disabled=true;
  const status=document.createElement("div");status.className="search-status";status.textContent="正在搜尋所有 PP Excel 班表…";host.append(status);
  try{
+  await loadExcelFileList();
   const results=[],ordered=[...excelFiles].sort((a,b)=>Number(a.name.match(/[0-9]+/)[0])-Number(b.name.match(/[0-9]+/)[0]));
   for(const f of ordered){
    const pp=Number(f.name.match(/[0-9]+/)[0]);const r=await fetch(ADMIN_API+"/public/excel-file?name="+encodeURIComponent(f.name),{cache:"no-store"});
