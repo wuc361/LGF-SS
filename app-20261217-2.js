@@ -33,6 +33,18 @@ $("adminPassword").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn
 $("logoutBtn").onclick=async()=>{try{await adminRequest("/auth/logout",{method:"POST"});}catch{}$("loginBox").hidden=false;$("adminTools").hidden=true;msg("已登出。");};
 $("uploadBtn").onclick=async()=>{const files=[...$("scheduleFile").files];if(!files.length){msg("請選擇 PDF 或 Excel 檔案。",true);return;}const defaultPP=+$("ppNumber").value;if(files.length===1&&(!defaultPP||defaultPP>99)){msg("請輸入 PP 編號，例如 26。",true);return;}const jobs=files.map(file=>{const ext=file.name.split(".").pop().toLowerCase();const match=file.name.match(/^PP([0-9]+)\.(xlsx?|pdf)$/i);const pp=files.length===1?defaultPP:(match?+match[1]:0);return {file,pp,ext,name:"PP"+pp+"."+ext};});const btn=$("uploadBtn");btn.disabled=true;let ok=[],failed=[];try{for(let i=0;i<jobs.length;i++){const {file,pp,ext,name}=jobs[i];if(!/^(xlsx?|pdf)$/.test(ext)||!pp||pp>99){failed.push(file.name+"：檔名需為 PP編號.pdf／xlsx／xls");continue;}if(file.size>10*1024*1024){failed.push(name+"：超過 10 MB");continue;}msg("正在上傳 "+(i+1)+"/"+jobs.length+"："+name+"…");try{const bytes=new Uint8Array(await file.arrayBuffer());let binary="";for(let j=0;j<bytes.length;j+=0x8000)binary+=String.fromCharCode(...bytes.subarray(j,j+0x8000));await adminRequest("/api/upload",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,content:btoa(binary)})});ok.push(name);}catch(e){failed.push(name+"："+e.message);}}$("scheduleFile").value="";await adminFiles();await loadSchedules();const summary="上傳完成：成功 "+ok.length+" 個，失敗 "+failed.length+" 個。"+(ok.length?"\n成功："+ok.join("、"):"")+(failed.length?"\n失敗："+failed.join("；"):"");msg(summary,failed.length>0);}finally{btn.disabled=false;}};
 
+function holidayInfoForDate(date){
+ if(!date)return null;
+ const key=date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
+ for(const h of holidayDates){
+  const start=new Date(h.date+"T12:00:00"),end=new Date(start);
+  const span=(h.name.match(/\\((?:Feb|Jan|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\s+\\d+[-–](?:\\d+)\\)/i));
+  if(span){const m=span[0].match(/\\((?:\\w+)\\s+(\\d+)[-–](\\d+)\\)/);if(m)end.setDate(start.getDate()+(+m[2]-+m[1]));}
+  const target=new Date(date.getFullYear(),date.getMonth(),date.getDate());
+  if(target>=new Date(start.getFullYear(),start.getMonth(),start.getDate())&&target<=new Date(end.getFullYear(),end.getMonth(),end.getDate()))return h;
+ }
+ return null;
+}
 function normalizeGuardName(s){return String(s||"").normalize("NFKC").toLowerCase().replace(/[，、]/g,",").replace(/\\s+/g," ").trim();}
 async function searchGuardSchedules(){
  const query=normalizeGuardName($("guardSearch").value),host=$("guardSearchResults");
@@ -76,8 +88,8 @@ async function searchGuardSchedules(){
    const ppCell=document.createElement("th");ppCell.colSpan=15;ppCell.textContent="PP"+group.pp+"　　POST："+(group.rows[0]?.label||"—");ppRow.append(ppCell);tbody.append(ppRow);
    const dateRow=document.createElement("tr");dateRow.className="pp-date-row";
    const dateTitle=document.createElement("th");dateTitle.textContent="日期";dateRow.append(dateTitle);
-   group.dates.forEach(x=>{const td=document.createElement("td");td.textContent=x.date?(x.date.getMonth()+1)+"/"+x.date.getDate():"—";dateRow.append(td);});tbody.append(dateRow);
-   group.rows.forEach(row=>{const tr=document.createElement("tr"),th=document.createElement("th");th.textContent="班別";tr.append(th);row.cells.forEach(x=>{const td=document.createElement("td");td.textContent=x.value||"—";tr.append(td);});tbody.append(tr);});
+   group.dates.forEach(x=>{const td=document.createElement("td");td.textContent=x.date?(x.date.getMonth()+1)+"/"+x.date.getDate():"";if(x.date){if(x.date.getDay()===0)td.classList.add("sunday-cell");const holiday=holidayInfoForDate(x.date);if(holiday){td.classList.add("holiday-cell");td.title=holiday.name+" ("+holiday.type+")";}}dateRow.append(td);});tbody.append(dateRow);
+   group.rows.forEach(row=>{const tr=document.createElement("tr"),th=document.createElement("th");th.textContent="班別";tr.append(th);row.cells.forEach(x=>{const td=document.createElement("td");const raw=String(x.value??"").trim();td.textContent=/^\\d+$/.test(raw)?"":raw;if(x.date){if(x.date.getDay()===0)td.classList.add("sunday-cell");const holiday=holidayInfoForDate(x.date);if(holiday){td.classList.add("holiday-cell");td.title=holiday.name+" ("+holiday.type+")";}}tr.append(td);});tbody.append(tr);});
   });
   table.append(tbody);scroll.append(table);host.append(scroll);
  }catch(e){host.textContent="查詢失敗："+e.message;}finally{button.disabled=false;}
