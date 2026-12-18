@@ -73,7 +73,7 @@ function renderFullExcelSchedule(ws,pp){
    const cell=ws[XLSX.utils.encode_cell({r:rr,c:col})],td=document.createElement("td");
    const merge=mergeStarts.get(rr+","+col);if(merge){td.rowSpan=merge.e.r-merge.s.r+1;td.colSpan=merge.e.c-merge.s.c+1;}
    const raw=String(cell?.w??cell?.v??"").trim();
-   td.textContent=(col===2||!^[0-9]+(?:\\.[0-9]+)?$/.test(raw))?raw:"";
+   td.textContent=(col===2||!/^[0-9]+(?:\\.[0-9]+)?$/.test(raw))?raw:"";
    td.style.cssText=cssCell(cell);
    const width=ws["!cols"]?.[col]?.wpx;if(width)td.style.width=width+"px";
    if(col>=5&&col<=18&&sundayCols.has(col))td.classList.add("excel-sunday");
