@@ -1,4 +1,4 @@
-const OWNER="wuc361",REPO="lgf-schedule",ADMIN_API="https://lgf-schedule-admin.k-k-nunu.workers.dev",$=id=>document.getElementById(id);let schedules=[];
+const OWNER="wuc361",REPO="LGF-SS",ADMIN_API="https://lgf-schedule-admin.k-k-nunu.workers.dev",$=id=>document.getElementById(id);let schedules=[];
 let holidayDates=[];
 const weekdayNames=["日","一","二","三","四","五","六"];
 function renderHolidayList(){const host=$("holidayList");if(!host)return;host.replaceChildren();const sorted=[...holidayDates].sort((a,b)=>a.date.localeCompare(b.date));if(!sorted.length){host.textContent="目前尚未建立假日資料。";return;}sorted.forEach(item=>{const d=new Date(item.date+"T12:00:00");const row=document.createElement("div");row.className="holiday-row";const date=document.createElement("strong");date.textContent=item.date.replace(/-/g,"/");const day=document.createElement("span");day.className="holiday-weekday";day.textContent="星期"+weekdayNames[d.getDay()];const label=document.createElement("span");label.textContent=item.name;const type=document.createElement("span");type.className="holiday-type";type.textContent=item.type;row.append(date,day,label,type);host.append(row);});}
