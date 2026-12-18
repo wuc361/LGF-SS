@@ -198,3 +198,23 @@ footer{text-align:center;padding:20px;color:#9aa7b6;font-size:11px;letter-spacin
 .full-excel-grid .excel-holiday{background:#f6a94a!important;color:#171717!important;font-weight:850!important;box-shadow:inset 0 0 0 1px #d97706}
 .full-excel-grid .excel-leave-code{background:#12345a!important;color:#fff!important;font-weight:850!important}
 @media(max-width:640px){.full-excel-grid{font-size:11px}.full-excel-grid td{padding:6px;min-width:28px}}
+
+
+/* Mobile-friendly Excel viewing: retain readable cells with smooth two-axis scrolling */
+.full-excel-scroll,.guard-combined-scroll,.excel-search-scroll{
+  max-width:100%;overflow:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;
+  scrollbar-width:thin;
+}
+.full-excel-grid{width:max-content;min-width:100%;table-layout:auto}
+.full-excel-grid td{min-width:34px;max-width:150px;box-sizing:border-box;overflow-wrap:anywhere}
+@media(max-width:640px){
+  .full-excel-scroll{max-height:calc(100dvh - 190px);border-radius:8px}
+  .full-excel-grid{font-size:10px}
+  .full-excel-grid td{min-width:32px;max-width:112px;padding:5px 4px;line-height:1.25}
+  .full-excel-grid tr:first-child td{position:sticky;top:0;z-index:3}
+  .guard-combined-scroll{max-height:70dvh}
+  .guard-combined-table{min-width:760px;font-size:10px}
+  .guard-combined-table th,.guard-combined-table td{padding:6px 4px}
+  .search-panel{padding:12px}
+}
