@@ -141,3 +141,12 @@ footer{text-align:center;padding:20px;color:#9aa7b6;font-size:11px;letter-spacin
 @media(max-width:850px){.guard-pp-grid{grid-template-columns:1fr}}
 @media(max-width:640px){.guard-result-summary{align-items:flex-start;flex-direction:column}.guard-pp-result{padding:11px}.guard-excel-table{min-width:650px}}
 @media print{header,footer,.search-panel>.schedule-search,.search-intro{display:none!important}body{background:#fff}.wrap{width:100%;max-width:none}main{padding:0}.search-panel{border:0;box-shadow:none;padding:0}.guard-pp-grid{grid-template-columns:1fr 1fr}.guard-pp-result{break-inside:avoid;box-shadow:none}}
+
+/* Weekday/date header alignment for two-week schedule tables */
+.guard-excel-table{table-layout:fixed;border-collapse:collapse}
+.guard-excel-table thead th{box-sizing:border-box;text-align:center;vertical-align:middle}
+.guard-excel-table thead .weekday-row th{background:#dce6f0;color:#173b5e;font-weight:850;letter-spacing:.02em}
+.guard-excel-table thead tr:last-child th{background:#edf2f7}
+.guard-excel-table thead th:first-child{width:68px;min-width:68px}
+.guard-excel-table tbody th{width:68px;min-width:68px;text-align:center}
+.guard-excel-table td{min-width:38px}
