@@ -45,6 +45,7 @@ async function loadExcelSchedule(){
   await showExcelSchedule();
  }catch(e){host.textContent="Excel 檔案清單讀取失敗："+e.message;}
 }
+let activeExcelSheet=null;
 async function showExcelSchedule(){
  await loadExcelFileList();
  const pp=$("excelPeriod").value,host=$("excelViewer");if(!pp)return;
@@ -53,9 +54,32 @@ async function showExcelSchedule(){
   const file=excelFiles.find(f=>Number(f.name.match(/^PP([0-9]+)/i)?.[1])===Number(pp));if(!file)throw Error("找不到 Excel 檔案");const r=await fetch(ADMIN_API+"/public/excel-file?name="+encodeURIComponent(file.name),{cache:"no-store"});
   if(!r.ok)throw Error("找不到 PP"+pp+" 對應的 Excel 檔案。");
   const wb=XLSX.read(await r.arrayBuffer(),{type:"array",cellDates:true}),ws=wb.Sheets[wb.SheetNames[0]];
-  renderFullExcelSchedule(ws,pp);
+  activeExcelSheet=ws;populateExcelMembers(ws);renderFullExcelSchedule(ws,pp);
  }catch(e){host.textContent="Excel 班表讀取失敗："+e.message;}
 }
+function populateExcelMembers(ws){
+ const sel=$("excelMember"),result=$("excelMemberResult");if(!sel)return;
+ const previous=sel.value,names=[];
+ for(let rr=1;rr<=64;rr++){const c=ws[XLSX.utils.encode_cell({r:rr,c:1})],name=String(c?.w??c?.v??"").trim();if(name&&!/^(姓名|name|班別|post)$/i.test(name)&&!/^\\d+(?:\\.\\d+)?$/.test(name)&&!names.some(x=>x.row===rr))names.push({row:rr,name});}
+ sel.replaceChildren();const first=document.createElement("option");first.value="";first.textContent="請選擇成員";sel.append(first);
+ names.forEach(x=>{const o=document.createElement("option");o.value=String(x.row);o.textContent=x.name;sel.append(o);});
+ sel.value=names.some(x=>String(x.row)===previous)?previous:"";result.hidden=true;result.replaceChildren();if(sel.value)renderExcelMember(sel.value);
+}
+function renderExcelMember(rowNumber){
+ const ws=activeExcelSheet,sel=$("excelMember"),host=$("excelMemberResult");if(!ws||!rowNumber||!host)return;
+ const rr=Number(rowNumber),name=String(ws[XLSX.utils.encode_cell({r:rr,c:1})]?.w??ws[XLSX.utils.encode_cell({r:rr,c:1})]?.v??"").trim();
+ const table=document.createElement("table");table.className="excel-member-table";
+ const head=document.createElement("thead"),hr=document.createElement("tr");
+ ["成員","日期","星期","值班狀況"].forEach(t=>{const th=document.createElement("th");th.textContent=t;hr.append(th);});head.append(hr);table.append(head);
+ const body=document.createElement("tbody");
+ for(let col=5;col<=18;col++){const d=cellDate(ws[XLSX.utils.encode_cell({r:0,c:col})]);if(!d)continue;const cell=ws[XLSX.utils.encode_cell({r:rr,c:col})],value=String(cell?.w??cell?.v??"").trim(),tr=document.createElement("tr");
+  const vals=[name,(d.getMonth()+1)+"/"+d.getDate(),"星期"+weekdayNames[d.getDay()],value||"—"];
+  vals.forEach((v,i)=>{const td=document.createElement("td");td.textContent=v;if(i===1&&holidayInfoForDate(d)){td.classList.add("excel-holiday");td.title=holidayInfoForDate(d).name;}if(i===3&&/^(AL|SL)$/i.test(value))td.classList.add("excel-leave-code");tr.append(td);});
+  if(d.getDay()===0||holidayInfoForDate(d))tr.classList.add("excel-member-holiday-row");body.append(tr);
+ }
+ table.append(body);host.replaceChildren();const title=document.createElement("h3");title.textContent=name+"｜PP"+$("excelPeriod").value+" 值班狀況";host.append(title,table);host.hidden=false;
+}
+$("excelMember").onchange=()=>renderExcelMember($("excelMember").value);
 function renderFullExcelSchedule(ws,pp){
  const host=$("excelViewer");host.replaceChildren();
  const table=document.createElement("table");
