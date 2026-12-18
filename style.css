@@ -91,3 +91,21 @@ footer{text-align:center;padding:20px;color:#9aa7b6;font-size:11px;letter-spacin
 .holiday-admin-row button{border:0;border-radius:8px;padding:7px 12px;background:#edf2f7;color:#34465b;font-weight:700;cursor:pointer}
 @media(max-width:800px){.holiday-form{grid-template-columns:1fr 1fr}.holiday-form button{width:100%}}
 @media(max-width:520px){.holiday-form{grid-template-columns:1fr}.holiday-admin-row{flex-wrap:wrap}.holiday-admin-row span{flex-basis:100%}}
+
+
+/* Guard future schedule search */
+.schedule-search{flex:1;min-width:280px;max-width:620px}
+.schedule-search>label{display:block;font-weight:700;margin-bottom:7px}
+.search-controls{display:flex;gap:8px}
+.search-controls input{flex:1;min-width:0;padding:11px 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
+.search-controls button{padding:10px 18px;border:0;border-radius:8px;background:#173b5e;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.search-controls button:disabled{opacity:.55;cursor:wait}
+.guard-search-results{margin-top:12px}
+.search-status{color:#64748b;padding:8px 0}
+.guard-pp-result{border:1px solid #dbe3ec;border-radius:10px;padding:12px 14px;margin:10px 0;background:#fff}
+.guard-pp-result h3{margin:0 0 8px;color:#173b5e;font-size:1rem}
+.guard-shift-row{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-top:1px solid #edf1f5}
+.guard-shift-row>strong{min-width:72px;color:#475569}
+.guard-shift-days{display:flex;flex-wrap:wrap;gap:7px}
+.guard-shift-day{display:inline-block;padding:5px 8px;border-radius:6px;background:#eef3f8;font-variant-numeric:tabular-nums}
+@media(max-width:640px){.schedule-search{min-width:100%;max-width:none}.guard-shift-row{display:block}.guard-shift-row>strong{display:block;margin-bottom:6px}.guard-shift-days{gap:6px}.guard-shift-day{font-size:.9rem}}
