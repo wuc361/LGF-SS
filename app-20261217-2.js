@@ -27,7 +27,7 @@ async function loadExcelSchedule(){
   const r=await fetch("https://api.github.com/repos/"+OWNER+"/"+REPO+"/contents/schedules?ref=main",{cache:"no-store",headers:{Accept:"application/vnd.github+json"}});
   if(!r.ok)throw Error("無法取得 Excel 檔案清單（GitHub "+r.status+"）。");
   const files=await r.json();
-  excelPeriods=[...new Set(files.filter(f=>f.type==="file"&&/^PP[0-9]+\\.xlsx?$/i.test(f.name)).map(f=>Number(f.name.match(/^PP([0-9]+)/i)[1])))].sort((a,b)=>b-a);
+  excelPeriods=[...new Set(files.filter(f=>f.type==="file"&&/^PP[0-9]+\.xlsx?$/i.test(f.name)).map(f=>Number(f.name.match(/^PP([0-9]+)/i)[1])))].sort((a,b)=>b-a);
   sel.replaceChildren();
   excelPeriods.forEach(pp=>{const o=document.createElement("option");o.value=pp;o.textContent="PP"+pp;sel.append(o);});
   if(!excelPeriods.length){host.textContent="目前沒有找到 Excel 班表，請確認 schedules 資料夾內已上傳 PPxx.xlsx。";return;}
