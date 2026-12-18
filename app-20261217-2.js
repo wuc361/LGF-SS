@@ -40,7 +40,7 @@ async function searchGuardSchedules(){
  const button=$("guardSearchBtn");button.disabled=true;
  const status=document.createElement("div");status.className="search-status";status.textContent="正在搜尋所有 PP Excel 班表…";host.append(status);
  try{
-  const results=[],ordered=[...schedules].sort((a,b)=>+b.pp-+a.pp);
+  const results=[],ordered=[...schedules].sort((a,b)=>+a.pp-+b.pp);
   for(const f of ordered){
    let r=await fetch("https://raw.githubusercontent.com/"+OWNER+"/"+REPO+"/main/schedules/PP"+f.pp+".xlsx",{cache:"no-store"});
    if(!r.ok)r=await fetch("https://raw.githubusercontent.com/"+OWNER+"/"+REPO+"/main/schedules/PP"+f.pp+".xls",{cache:"no-store"});
@@ -52,7 +52,7 @@ async function searchGuardSchedules(){
     let matched=false;
     for(let cc=1;cc<=Math.min(range.e.c,20);cc++){const val=ws[XLSX.utils.encode_cell({r:rr,c:cc})]?.v;if(val!=null&&normalizeGuardName(val).includes(query)){matched=true;break;}}
     if(!matched)continue;
-    const lc=ws[XLSX.utils.encode_cell({r:rr,c:4})],label=String(lc?.w??lc?.v??"").trim();
+    const lc=ws[XLSX.utils.encode_cell({r:rr,c:3})],label=String(lc?.w??lc?.v??"").trim();
     const cells=dates.map(x=>({date:x.date,value:ws[XLSX.utils.encode_cell({r:rr,c:x.col})]?.w??ws[XLSX.utils.encode_cell({r:rr,c:x.col})]?.v??""}));
     if(cells.some(x=>String(x.value).trim()!==""))rows.push({label,cells});
    }
@@ -62,7 +62,7 @@ async function searchGuardSchedules(){
   if(!results.length){host.textContent="沒有找到符合姓名的班表，請確認姓名拼法，以及該 PP 是否已上傳 Excel。";return;}
   results.forEach(group=>{
    const section=document.createElement("section");section.className="guard-pp-result";
-   const title=document.createElement("h3");title.textContent="PP"+group.pp;section.append(title);
+   const title=document.createElement("h3");title.textContent="PP"+group.pp+(group.rows[0]?.label?"　POST："+group.rows[0].label:"");section.append(title);
    const scroll=document.createElement("div");scroll.className="excel-search-scroll";
    const table=document.createElement("table");table.className="guard-excel-table";
    const thead=document.createElement("thead"),head=document.createElement("tr"),lh=document.createElement("th");lh.textContent="班別";head.append(lh);
