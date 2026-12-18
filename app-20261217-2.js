@@ -64,25 +64,22 @@ async function searchGuardSchedules(){
   const name=document.createElement("strong");name.textContent="查詢姓名："+$("guardSearch").value.trim();
   const count=document.createElement("span");count.textContent="共找到 "+results.length+" 個 PP 期別";
   summary.append(name,count);host.append(summary);
-  const grid=document.createElement("div");grid.className="guard-pp-grid";
+  const scroll=document.createElement("div");scroll.className="excel-search-scroll guard-combined-scroll";
+  const table=document.createElement("table");table.className="guard-excel-table guard-combined-table";
+  const thead=document.createElement("thead"),weekdays=document.createElement("tr");weekdays.className="weekday-row";
+  const corner=document.createElement("th");corner.textContent="星期";weekdays.append(corner);
+  ["Sun","Mon","Tue","Wed","Thu","Fri","Sat","Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(day=>{const th=document.createElement("th");th.textContent=day;weekdays.append(th);});
+  thead.append(weekdays);table.append(thead);
+  const tbody=document.createElement("tbody");
   results.forEach(group=>{
-   const section=document.createElement("section");section.className="guard-pp-result";
-   const header=document.createElement("div");header.className="guard-pp-heading";
-   const title=document.createElement("h3");title.textContent="PP"+group.pp;
-   const post=document.createElement("span");post.className="guard-post";post.textContent="POST："+(group.rows[0]?.label||"—");
-   header.append(title,post);section.append(header);
-   const scroll=document.createElement("div");scroll.className="excel-search-scroll";
-   const table=document.createElement("table");table.className="guard-excel-table";
-   const thead=document.createElement("thead"),head=document.createElement("tr");
-   const dateLabel=document.createElement("th");dateLabel.textContent="日期";dateLabel.rowSpan=2;head.append(dateLabel);
-   const weekdayHead=document.createElement("tr");weekdayHead.className="weekday-row";
-   group.dates.forEach(x=>{const th=document.createElement("th");th.textContent=x.date?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][x.date.getDay()]:"—";weekdayHead.append(th);});
-   group.dates.forEach(x=>{const th=document.createElement("th");th.textContent=x.date?(x.date.getMonth()+1)+"/"+x.date.getDate():"—";head.append(th);});
-   thead.append(weekdayHead,head);table.append(thead);const tbody=document.createElement("tbody");
+   const ppRow=document.createElement("tr");ppRow.className="pp-group-row";
+   const ppCell=document.createElement("th");ppCell.colSpan=15;ppCell.textContent="PP"+group.pp+"　　POST："+(group.rows[0]?.label||"—");ppRow.append(ppCell);tbody.append(ppRow);
+   const dateRow=document.createElement("tr");dateRow.className="pp-date-row";
+   const dateTitle=document.createElement("th");dateTitle.textContent="日期";dateRow.append(dateTitle);
+   group.dates.forEach(x=>{const td=document.createElement("td");td.textContent=x.date?(x.date.getMonth()+1)+"/"+x.date.getDate():"—";dateRow.append(td);});tbody.append(dateRow);
    group.rows.forEach(row=>{const tr=document.createElement("tr"),th=document.createElement("th");th.textContent="班別";tr.append(th);row.cells.forEach(x=>{const td=document.createElement("td");td.textContent=x.value||"—";tr.append(td);});tbody.append(tr);});
-   table.append(tbody);scroll.append(table);section.append(scroll);grid.append(section);
   });
-  host.append(grid);
+  table.append(tbody);scroll.append(table);host.append(scroll);
  }catch(e){host.textContent="查詢失敗："+e.message;}finally{button.disabled=false;}
 }
 $("guardSearchBtn").onclick=searchGuardSchedules;
