@@ -24,10 +24,10 @@ async function adminRequest(p,o={}){const r=await fetch(ADMIN_API+p,{...o,creden
 function msg(t,err=false){$("adminMessage").textContent=t;$("adminMessage").classList.toggle("error",err);}
 async function adminFiles(){const host=$("adminFiles");host.textContent="讀取中…";try{const d=await adminRequest("/api/files");host.replaceChildren();if(!d.files.length){host.textContent="目前沒有班表檔案。";return;}d.files.forEach(f=>{const row=document.createElement("div");row.className="file-row";const n=document.createElement("strong");n.textContent=f.name;n.dataset.filename=f.name;const b=document.createElement("button");b.className="delete-btn";b.textContent="刪除";b.onclick=async()=>{if(!confirm("確定永久刪除 "+f.name+"？"))return;b.disabled=true;try{await adminRequest("/api/files?name="+encodeURIComponent(f.name),{method:"DELETE"});msg("已刪除："+f.name);await adminFiles();await loadSchedules();}catch(e){msg(e.message,true);b.disabled=false;}};row.append(n,b);host.append(row);});updateUploadLabels();}catch(e){host.textContent=e.message;}}
 async function checkAdmin(){const d=await adminRequest("/api/me");if(d.login!=="admin")throw Error("登入驗證未完成，請重新登入。");$("loginBox").hidden=true;$("adminTools").hidden=false;await adminFiles();const hd=await adminRequest("/api/holidays");holidayDates=hd.holidays||[];renderHolidayList();renderHolidayAdmin();return true;}
-function switchTab(tab){const views={schedule:["scheduleView","scheduleTab"],manage:["manageView","manageTab"],info:["infoView","infoTab"]};Object.entries(views).forEach(([key,[view,button]])=>{$(view).hidden=key!==tab;$(button).classList.toggle("active",key===tab);});}
+function switchTab(tab){const views={schedule:["scheduleView","scheduleTab"],info:["infoView","infoTab"],manage:["manageView","manageTab"],search:["searchView","searchTab"]};Object.entries(views).forEach(([key,[view,button]])=>{$(view).hidden=key!==tab;$(button).classList.toggle("active",key===tab);});}
 $("scheduleTab").onclick=()=>switchTab("schedule");
 $("manageTab").onclick=()=>switchTab("manage");
-$("infoTab").onclick=()=>switchTab("info");
+$("infoTab").onclick=()=>switchTab("info");$("searchTab").onclick=()=>switchTab("search");
 $("loginBtn").onclick=async()=>{const username=$("adminUsername").value.trim(),password=$("adminPassword").value;const b=$("loginBtn");b.disabled=true;msg("正在驗證帳號密碼…");try{await adminRequest("/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username,password})});$("adminPassword").value="";await checkAdmin();msg("登入成功，管理功能已開啟。");}catch(e){msg(e.message,true);}finally{b.disabled=false;}};
 $("adminPassword").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click();});
 $("logoutBtn").onclick=async()=>{try{await adminRequest("/auth/logout",{method:"POST"});}catch{}$("loginBox").hidden=false;$("adminTools").hidden=true;msg("已登出。");};
@@ -36,51 +36,42 @@ $("uploadBtn").onclick=async()=>{const files=[...$("scheduleFile").files];if(!fi
 function normalizeGuardName(s){return String(s||"").normalize("NFKC").toLowerCase().replace(/[，、]/g,",").replace(/\\s+/g," ").trim();}
 async function searchGuardSchedules(){
  const query=normalizeGuardName($("guardSearch").value),host=$("guardSearchResults");
- host.replaceChildren();
- if(!query){host.textContent="請輸入姓名後搜尋。";return;}
+ host.replaceChildren();if(!query){host.textContent="請輸入姓名後搜尋。";return;}
  const button=$("guardSearchBtn");button.disabled=true;
- const heading=document.createElement("div");heading.className="search-status";heading.textContent="正在搜尋各 PP Excel 班表…";host.append(heading);
+ const status=document.createElement("div");status.className="search-status";status.textContent="正在搜尋所有 PP Excel 班表…";host.append(status);
  try{
-  const results=[];
-  const ordered=[...schedules].sort((a,b)=>+a.pp-+b.pp);
+  const results=[],ordered=[...schedules].sort((a,b)=>+b.pp-+a.pp);
   for(const f of ordered){
-   const url="https://raw.githubusercontent.com/"+OWNER+"/"+REPO+"/main/schedules/PP"+f.pp+".xlsx";
-   const r=await fetch(url,{cache:"no-store"});if(!r.ok)continue;
-   const wb=XLSX.read(await r.arrayBuffer(),{type:"array",cellDates:true});
-   const ws=wb.Sheets[wb.SheetNames[0]];if(!ws)continue;
-   const dates=[];for(let c=5;c<=18;c++){const d=cellDate(ws[XLSX.utils.encode_cell({r:0,c})]);if(d)dates.push({col:c,date:d});}
-   const today=new Date();today.setHours(0,0,0,0);
-   const rows=[];
-   const range=XLSX.utils.decode_range(ws["!ref"]||"A1:U63");
+   let r=await fetch("https://raw.githubusercontent.com/"+OWNER+"/"+REPO+"/main/schedules/PP"+f.pp+".xlsx",{cache:"no-store"});
+   if(!r.ok)r=await fetch("https://raw.githubusercontent.com/"+OWNER+"/"+REPO+"/main/schedules/PP"+f.pp+".xls",{cache:"no-store"});
+   if(!r.ok)continue;
+   const wb=XLSX.read(await r.arrayBuffer(),{type:"array",cellDates:true}),ws=wb.Sheets[wb.SheetNames[0]];if(!ws)continue;
+   const dates=[];for(let cc=5;cc<=18;cc++){const d=cellDate(ws[XLSX.utils.encode_cell({r:0,c:cc})]);dates.push({col:cc,date:d});}
+   const range=XLSX.utils.decode_range(ws["!ref"]||"A1:U63"),rows=[];
    for(let rr=1;rr<=Math.min(range.e.r,200);rr++){
-    let found=false;
-    for(let cc=1;cc<=Math.min(range.e.c,20);cc++){
-     const value=ws[XLSX.utils.encode_cell({r:rr,c:cc})]?.v;
-     if(value!=null&&normalizeGuardName(value).includes(query)){found=true;break;}
-    }
-    if(!found)continue;
-    const label=String(ws[XLSX.utils.encode_cell({r:rr,c:4})]?.w??ws[XLSX.utils.encode_cell({r:rr,c:4})]?.v??"").trim();
-    const shifts=dates.map(x=>({date:x.date,value:ws[XLSX.utils.encode_cell({r:rr,c:x.col})]?.w??ws[XLSX.utils.encode_cell({r:rr,c:x.col})]?.v})).filter(x=>x.value!==undefined&&x.value!==null&&String(x.value).trim()!==""&&x.date>=today);
-    if(shifts.length)rows.push({label,shifts});
+    let matched=false;
+    for(let cc=1;cc<=Math.min(range.e.c,20);cc++){const val=ws[XLSX.utils.encode_cell({r:rr,c:cc})]?.v;if(val!=null&&normalizeGuardName(val).includes(query)){matched=true;break;}}
+    if(!matched)continue;
+    const lc=ws[XLSX.utils.encode_cell({r:rr,c:4})],label=String(lc?.w??lc?.v??"").trim();
+    const cells=dates.map(x=>({date:x.date,value:ws[XLSX.utils.encode_cell({r:rr,c:x.col})]?.w??ws[XLSX.utils.encode_cell({r:rr,c:x.col})]?.v??""}));
+    if(cells.some(x=>String(x.value).trim()!==""))rows.push({label,cells});
    }
-   if(rows.length)results.push({pp:+f.pp,rows});
+   if(rows.length)results.push({pp:+f.pp,dates,rows});
   }
   host.replaceChildren();
-  if(!results.length){host.textContent="沒有找到符合姓名的未來班表，請確認姓名拼法或 Excel 是否已上傳。";return;}
+  if(!results.length){host.textContent="沒有找到符合姓名的班表，請確認姓名拼法，以及該 PP 是否已上傳 Excel。";return;}
   results.forEach(group=>{
    const section=document.createElement("section");section.className="guard-pp-result";
    const title=document.createElement("h3");title.textContent="PP"+group.pp;section.append(title);
-   group.rows.forEach(row=>{
-    const line=document.createElement("div");line.className="guard-shift-row";
-    const label=document.createElement("strong");label.textContent=row.label||"班別";
-    const days=document.createElement("div");days.className="guard-shift-days";
-    row.shifts.forEach(item=>{const cell=document.createElement("span");cell.className="guard-shift-day";cell.textContent=(item.date.getMonth()+1)+"/"+item.date.getDate()+"  "+item.value;days.append(cell);});
-    line.append(label,days);section.append(line);
-   });
-   host.append(section);
+   const scroll=document.createElement("div");scroll.className="excel-search-scroll";
+   const table=document.createElement("table");table.className="guard-excel-table";
+   const thead=document.createElement("thead"),head=document.createElement("tr"),lh=document.createElement("th");lh.textContent="班別";head.append(lh);
+   group.dates.forEach(x=>{const th=document.createElement("th");th.textContent=x.date?(x.date.getMonth()+1)+"/"+x.date.getDate():"";head.append(th);});
+   thead.append(head);table.append(thead);const tbody=document.createElement("tbody");
+   group.rows.forEach(row=>{const tr=document.createElement("tr"),th=document.createElement("th");th.textContent=row.label||"班別";tr.append(th);row.cells.forEach(x=>{const td=document.createElement("td");td.textContent=x.value;tr.append(td);});tbody.append(tr);});
+   table.append(tbody);scroll.append(table);section.append(scroll);host.append(section);
   });
- }catch(e){host.textContent="查詢失敗："+e.message;}
- finally{button.disabled=false;}
+ }catch(e){host.textContent="查詢失敗："+e.message;}finally{button.disabled=false;}
 }
 $("guardSearchBtn").onclick=searchGuardSchedules;
 $("guardSearch").addEventListener("keydown",e=>{if(e.key==="Enter")searchGuardSchedules();});
