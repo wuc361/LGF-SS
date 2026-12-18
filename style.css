@@ -150,3 +150,16 @@ footer{text-align:center;padding:20px;color:#9aa7b6;font-size:11px;letter-spacin
 .guard-excel-table thead th:first-child{width:68px;min-width:68px}
 .guard-excel-table tbody th{width:68px;min-width:68px;text-align:center}
 .guard-excel-table td{min-width:38px}
+
+/* Combined all-PP schedule table with one shared weekday header */
+.guard-combined-scroll{width:100%;overflow-x:auto;border:1px solid #cbd5e1;border-radius:10px}
+.guard-combined-table{width:100%;min-width:900px;table-layout:fixed;border-collapse:collapse}
+.guard-combined-table th,.guard-combined-table td{box-sizing:border-box;text-align:center;vertical-align:middle}
+.guard-combined-table thead .weekday-row th{position:sticky;top:0;z-index:2;background:#dce6f0;color:#173b5e;font-weight:850}
+.guard-combined-table thead .weekday-row th:first-child{width:76px;min-width:76px}
+.guard-combined-table .pp-group-row th{background:#173b5e;color:#fff;text-align:left;padding:10px 12px;font-size:14px}
+.guard-combined-table .pp-date-row th,.guard-combined-table .pp-date-row td{background:#edf2f7;color:#20364f;font-weight:750}
+.guard-combined-table tbody th:first-child{width:76px;min-width:76px}
+.guard-combined-table tbody td{min-width:48px}
+@media(max-width:640px){.guard-combined-table{min-width:820px}.guard-combined-table th,.guard-combined-table td{padding:8px 6px}}
+@media print{.guard-combined-scroll{overflow:visible;border:0}.guard-combined-table{min-width:0;font-size:9px}}
