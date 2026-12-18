@@ -218,3 +218,12 @@ footer{text-align:center;padding:20px;color:#9aa7b6;font-size:11px;letter-spacin
   .guard-combined-table th,.guard-combined-table td{padding:6px 4px}
   .search-panel{padding:12px}
 }
+
+/* Excel member lookup */
+.excel-toolbar{display:flex;align-items:end;gap:16px;flex-wrap:wrap}
+.excel-member-result{position:sticky;top:0;z-index:5;margin:0 0 14px;padding:14px;background:var(--panel,#fff);border:2px solid #c89b3c;border-radius:10px;box-shadow:0 4px 14px rgba(16,36,61,.12);overflow-x:auto}
+.excel-member-result h3{margin:0 0 10px;color:#10243d;font-size:1rem}
+.excel-member-table{border-collapse:collapse;width:100%;min-width:520px}
+.excel-member-table th,.excel-member-table td{padding:8px 12px;border:1px solid #cbd5e1;text-align:center;white-space:nowrap}
+.excel-member-table th{background:#10243d;color:#fff}
+.excel-member-table tr.excel-member-holiday-row td{background:#fff0d6}
