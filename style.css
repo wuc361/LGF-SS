@@ -181,3 +181,10 @@ footer{text-align:center;padding:20px;color:#9aa7b6;font-size:11px;letter-spacin
 
 /* AL / SL leave codes */
 .guard-combined-table td.leave-code{background:#12345a!important;color:#fff!important;font-weight:850!important;}
+
+.file-bulk-controls{display:flex;align-items:center;gap:16px;padding:12px 3px;border-bottom:1px solid #e8edf3;color:#34465b;font-size:14px}
+.file-bulk-controls label,.file-row-select{display:flex;align-items:center;gap:9px;cursor:pointer}
+.file-row-select{min-width:0;flex:1}
+.file-row-select input,.file-bulk-controls input{width:17px;height:17px;accent-color:#173b5e;flex:none}
+.file-row-select strong{overflow-wrap:anywhere}
+.file-bulk-controls .delete-btn:disabled{opacity:.45;cursor:not-allowed}
