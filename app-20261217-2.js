@@ -162,10 +162,6 @@ async function searchGuardSchedules(){
   }
   host.replaceChildren();
   if(!results.length){host.textContent="沒有找到符合姓名的班表，請確認姓名拼法，以及該 PP 是否已上傳 Excel。";return;}
-  const summary=document.createElement("section");summary.className="guard-result-summary";
-  const name=document.createElement("strong");name.textContent="查詢姓名："+$("guardSearch").value.trim();
-  const count=document.createElement("span");count.textContent="共找到 "+results.length+" 個 PP 期別";
-  summary.append(name,count);host.append(summary);
   const scroll=document.createElement("div");scroll.className="excel-search-scroll guard-combined-scroll";
   const table=document.createElement("table");table.className="guard-excel-table guard-combined-table";
   const thead=document.createElement("thead"),weekdays=document.createElement("tr");weekdays.className="weekday-row";
