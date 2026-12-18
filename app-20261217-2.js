@@ -88,7 +88,7 @@ async function searchGuardSchedules(){
    const dateRow=document.createElement("tr");dateRow.className="pp-date-row";
    const dateTitle=document.createElement("th");dateTitle.textContent="日期";dateRow.append(dateTitle);
    group.dates.forEach((x,i)=>{const td=document.createElement("td");td.textContent=x.date?(x.date.getMonth()+1)+"/"+x.date.getDate():"";if(i===0||i===7)td.classList.add("sunday-column");const holiday=holidayInfoForDate(x.date);if(holiday){td.classList.add("holiday-column");td.title=holiday.name+" ("+holiday.type+")";}dateRow.append(td);});tbody.append(dateRow);
-   group.rows.forEach(row=>{const tr=document.createElement("tr"),th=document.createElement("th");th.textContent="班別";tr.append(th);row.cells.forEach((x,i)=>{const td=document.createElement("td");const raw=String(x.value??"").trim();td.textContent=/^\\d+$/.test(raw)?"":raw;if(i===0||i===7)td.classList.add("sunday-column");const holiday=holidayInfoForDate(x.date);if(holiday){td.classList.add("holiday-column");td.title=holiday.name+" ("+holiday.type+")";}tr.append(td);});tbody.append(tr);});});
+   group.rows.forEach(row=>{const tr=document.createElement("tr"),th=document.createElement("th");th.textContent="班別";tr.append(th);row.cells.forEach((x,i)=>{const td=document.createElement("td");const raw=String(x.value??"").trim();td.textContent=/^\d+(?:\.\d+)?$/.test(raw)?"":raw;if(i===0||i===7)td.classList.add("sunday-column");const holiday=holidayInfoForDate(x.date);if(holiday){td.classList.add("holiday-column");td.title=holiday.name+" ("+holiday.type+")";}tr.append(td);});tbody.append(tr);});});
   });
   table.append(tbody);scroll.append(table);host.append(scroll);
  }catch(e){host.textContent="查詢失敗："+e.message;}finally{button.disabled=false;}
