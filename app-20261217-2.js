@@ -19,15 +19,21 @@ function excelColor(color){if(!color)return "";if(color.rgb)return "#"+String(co
 function cssCell(c){const s=c?.s||{},f=s.font||{},a=s.alignment||{},fill=s.fill||{},b=s.border||{};let o="";const bg=excelColor(fill.fgColor)||excelColor(fill.bgColor);if(bg)o+="background-color:"+bg+";";const fc=excelColor(f.color);if(fc)o+="color:"+fc+";";if(f.bold)o+="font-weight:bold;";if(f.italic)o+="font-style:italic;";if(f.underline)o+="text-decoration:underline;";if(f.strike)o+="text-decoration:line-through;";if(f.sz)o+="font-size:"+Math.max(8,Math.min(28,f.sz))+"pt;";if(f.name)o+="font-family:'"+String(f.name).replace(/[';]/g,"")+"',sans-serif;";if(a.horizontal)o+="text-align:"+a.horizontal+";";if(a.vertical)o+="vertical-align:"+(a.vertical==="center"?"middle":a.vertical)+";";if(a.wrapText)o+="white-space:pre-wrap;";else o+="white-space:pre;";if(a.textRotation)o+="writing-mode:vertical-rl;";if(a.indent)o+="padding-left:"+(6+a.indent*8)+"px;";for(const side of ["top","right","bottom","left"]){const edge=b[side];if(edge?.style){const color=excelColor(edge.color)||"#64748b";const styles={thin:"1px",medium:"2px",thick:"3px",dotted:"1px",dashed:"1px",double:"3px"};const line=styles[edge.style]||"1px";const type=edge.style==="dotted"?"dotted":edge.style==="dashed"?"dashed":edge.style==="double"?"double":"solid";o+="border-"+side+":"+line+" "+type+" "+color+";";}}return o;}
 function renderSheet(wb,name){const ws=wb.Sheets[name],v=$("viewer");v.replaceChildren();const ref=ws['!ref']||"B1:U65",range=XLSX.utils.decode_range(ref);const lastR=Math.min(64,Math.max(range.e.r,64)),lastC=Math.min(20,Math.max(range.e.c,20));const table=document.createElement("table");table.className="excel-grid";const body=document.createElement("tbody");for(let r=0;r<=lastR;r++){const tr=document.createElement("tr");const h=ws['!rows']?.[r]?.hpt;if(h)tr.style.height=h+"pt";for(let col=1;col<=lastC;col++){const td=document.createElement("td"),cell=ws[XLSX.utils.encode_cell({r,c:col})];td.textContent=cell?(cell.w??cell.v??""):"";td.style.cssText=cssCell(cell);const width=ws['!cols']?.[col]?.wpx;if(width)td.style.width=width+"px";tr.append(td);}body.append(tr);}table.append(body);v.append(table);}
 let excelRenderedPP="";
+let excelPeriods=[];
 async function loadExcelSchedule(){
  const sel=$("excelPeriod"),host=$("excelViewer");if(!sel||!host)return;
- const available=schedules.filter(f=>f.pp);
  const current=sel.value;
- sel.replaceChildren();
- available.forEach((f,i)=>{const o=document.createElement("option");o.value=f.pp;o.textContent="PP"+f.pp;sel.append(o);});
- if(!available.length){host.textContent="目前沒有可供讀取的 Excel 班表。";return;}
- sel.value=available.some(f=>f.pp===current)?current:available[0].pp;
- await showExcelSchedule();
+ try{
+  const r=await fetch("https://api.github.com/repos/"+OWNER+"/"+REPO+"/contents/schedules?ref=main",{cache:"no-store",headers:{Accept:"application/vnd.github+json"}});
+  if(!r.ok)throw Error("無法取得 Excel 檔案清單（GitHub "+r.status+"）。");
+  const files=await r.json();
+  excelPeriods=[...new Set(files.filter(f=>f.type==="file"&&/^PP[0-9]+\\.xlsx?$/i.test(f.name)).map(f=>Number(f.name.match(/^PP([0-9]+)/i)[1])))].sort((a,b)=>b-a);
+  sel.replaceChildren();
+  excelPeriods.forEach(pp=>{const o=document.createElement("option");o.value=pp;o.textContent="PP"+pp;sel.append(o);});
+  if(!excelPeriods.length){host.textContent="目前沒有找到 Excel 班表，請確認 schedules 資料夾內已上傳 PPxx.xlsx。";return;}
+  sel.value=excelPeriods.includes(Number(current))?current:String(excelPeriods[0]);
+  await showExcelSchedule();
+ }catch(e){host.textContent="Excel 檔案清單讀取失敗："+e.message;}
 }
 async function showExcelSchedule(){
  const pp=$("excelPeriod").value,host=$("excelViewer");if(!pp)return;
