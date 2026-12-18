@@ -60,7 +60,7 @@ async function showExcelSchedule(){
 }
 function renderFullExcelSchedule(ws,pp){
  const host=$("excelViewer");host.replaceChildren();
- const range=XLSX.utils.decode_range("B1:U65"),table=document.createElement("table");
+ const table=document.createElement("table");
  table.className="excel-grid full-excel-grid";const body=document.createElement("tbody");
  const merges=ws["!merges"]||[],covered=new Set(),mergeStarts=new Map();
  merges.forEach(m=>{if(m.s.r<=64&&m.e.r>=0&&m.s.c<=20&&m.e.c>=1){mergeStarts.set(m.s.r+","+m.s.c,m);for(let rr=m.s.r;rr<=m.e.r;rr++)for(let cc=m.s.c;cc<=m.e.c;cc++)if(rr!==m.s.r||cc!==m.s.c)covered.add(rr+","+cc);}});
@@ -69,11 +69,11 @@ function renderFullExcelSchedule(ws,pp){
  for(let rr=0;rr<=64;rr++){
   const tr=document.createElement("tr"),height=ws["!rows"]?.[rr]?.hpt;if(height)tr.style.height=height+"pt";
   for(let col=1;col<=20;col++){
-   if(covered.has(rr+","+col))continue;
+   if(col===4||covered.has(rr+","+col))continue;
    const cell=ws[XLSX.utils.encode_cell({r:rr,c:col})],td=document.createElement("td");
    const merge=mergeStarts.get(rr+","+col);if(merge){td.rowSpan=merge.e.r-merge.s.r+1;td.colSpan=merge.e.c-merge.s.c+1;}
    const raw=String(cell?.w??cell?.v??"").trim();
-   td.textContent=/^[0-9]+(?:\\.[0-9]+)?$/.test(raw)?"":raw;
+   td.textContent=(col===2||!^[0-9]+(?:\\.[0-9]+)?$/.test(raw))?raw:"";
    td.style.cssText=cssCell(cell);
    const width=ws["!cols"]?.[col]?.wpx;if(width)td.style.width=width+"px";
    if(col>=5&&col<=18&&sundayCols.has(col))td.classList.add("excel-sunday");
