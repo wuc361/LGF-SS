@@ -123,3 +123,21 @@ footer{text-align:center;padding:20px;color:#9aa7b6;font-size:11px;letter-spacin
 .guard-excel-table tbody td{background:#fff}
 .guard-excel-table tbody tr:nth-child(even) td{background:#f8fafc}
 @media(max-width:640px){.search-panel{padding:16px}.search-panel h1{font-size:21px}.guard-excel-table th,.guard-excel-table td{padding:8px}}
+
+/* Full-page guard schedule result form layout */
+.guard-result-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 18px;margin-bottom:16px;border:1px solid #d9e2ec;border-radius:12px;background:#f4f7fa;color:#20364f}
+.guard-result-summary strong{font-size:16px}
+.guard-result-summary span{font-size:13px;color:#64748b}
+.guard-pp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.guard-pp-result{min-width:0;margin:0;padding:14px;background:#fff;border:1px solid #d7e0e9;border-radius:12px;box-shadow:0 3px 12px #1d355708}
+.guard-pp-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #e7edf3}
+.guard-pp-heading h3{margin:0;color:#173b5e;font-size:17px}
+.guard-post{font-size:12px;font-weight:750;color:#52657a;background:#edf2f7;padding:5px 9px;border-radius:6px}
+.excel-search-scroll{border:0;overflow-x:auto}
+.guard-excel-table{min-width:680px;width:100%;font-size:12px}
+.guard-excel-table th,.guard-excel-table td{padding:8px 7px}
+.guard-excel-table thead th:first-child{min-width:62px}
+.guard-excel-table tbody th{font-weight:750}
+@media(max-width:850px){.guard-pp-grid{grid-template-columns:1fr}}
+@media(max-width:640px){.guard-result-summary{align-items:flex-start;flex-direction:column}.guard-pp-result{padding:11px}.guard-excel-table{min-width:650px}}
+@media print{header,footer,.search-panel>.schedule-search,.search-intro{display:none!important}body{background:#fff}.wrap{width:100%;max-width:none}main{padding:0}.search-panel{border:0;box-shadow:none;padding:0}.guard-pp-grid{grid-template-columns:1fr 1fr}.guard-pp-result{break-inside:avoid;box-shadow:none}}
