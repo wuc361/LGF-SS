@@ -18,14 +18,65 @@ function empty(t){$("period").innerHTML='<option value="">目前沒有班表</op
 function excelColor(color){if(!color)return "";if(color.rgb)return "#"+String(color.rgb).slice(-6);if(color.argb)return "#"+String(color.argb).slice(-6);return "";}
 function cssCell(c){const s=c?.s||{},f=s.font||{},a=s.alignment||{},fill=s.fill||{},b=s.border||{};let o="";const bg=excelColor(fill.fgColor)||excelColor(fill.bgColor);if(bg)o+="background-color:"+bg+";";const fc=excelColor(f.color);if(fc)o+="color:"+fc+";";if(f.bold)o+="font-weight:bold;";if(f.italic)o+="font-style:italic;";if(f.underline)o+="text-decoration:underline;";if(f.strike)o+="text-decoration:line-through;";if(f.sz)o+="font-size:"+Math.max(8,Math.min(28,f.sz))+"pt;";if(f.name)o+="font-family:'"+String(f.name).replace(/[';]/g,"")+"',sans-serif;";if(a.horizontal)o+="text-align:"+a.horizontal+";";if(a.vertical)o+="vertical-align:"+(a.vertical==="center"?"middle":a.vertical)+";";if(a.wrapText)o+="white-space:pre-wrap;";else o+="white-space:pre;";if(a.textRotation)o+="writing-mode:vertical-rl;";if(a.indent)o+="padding-left:"+(6+a.indent*8)+"px;";for(const side of ["top","right","bottom","left"]){const edge=b[side];if(edge?.style){const color=excelColor(edge.color)||"#64748b";const styles={thin:"1px",medium:"2px",thick:"3px",dotted:"1px",dashed:"1px",double:"3px"};const line=styles[edge.style]||"1px";const type=edge.style==="dotted"?"dotted":edge.style==="dashed"?"dashed":edge.style==="double"?"double":"solid";o+="border-"+side+":"+line+" "+type+" "+color+";";}}return o;}
 function renderSheet(wb,name){const ws=wb.Sheets[name],v=$("viewer");v.replaceChildren();const ref=ws['!ref']||"B1:U65",range=XLSX.utils.decode_range(ref);const lastR=Math.min(64,Math.max(range.e.r,64)),lastC=Math.min(20,Math.max(range.e.c,20));const table=document.createElement("table");table.className="excel-grid";const body=document.createElement("tbody");for(let r=0;r<=lastR;r++){const tr=document.createElement("tr");const h=ws['!rows']?.[r]?.hpt;if(h)tr.style.height=h+"pt";for(let col=1;col<=lastC;col++){const td=document.createElement("td"),cell=ws[XLSX.utils.encode_cell({r,c:col})];td.textContent=cell?(cell.w??cell.v??""):"";td.style.cssText=cssCell(cell);const width=ws['!cols']?.[col]?.wpx;if(width)td.style.width=width+"px";tr.append(td);}body.append(tr);}table.append(body);v.append(table);}
+let excelRenderedPP="";
+async function loadExcelSchedule(){
+ const sel=$("excelPeriod"),host=$("excelViewer");if(!sel||!host)return;
+ const available=schedules.filter(f=>f.pp);
+ const current=sel.value;
+ sel.replaceChildren();
+ available.forEach((f,i)=>{const o=document.createElement("option");o.value=f.pp;o.textContent="PP"+f.pp;sel.append(o);});
+ if(!available.length){host.textContent="目前沒有可供讀取的 Excel 班表。";return;}
+ sel.value=available.some(f=>f.pp===current)?current:available[0].pp;
+ await showExcelSchedule();
+}
+async function showExcelSchedule(){
+ const pp=$("excelPeriod").value,host=$("excelViewer");if(!pp)return;
+ host.textContent="正在讀取 PP"+pp+" Excel 班表…";
+ try{
+  let r=await fetch("https://raw.githubusercontent.com/"+OWNER+"/"+REPO+"/main/schedules/PP"+pp+".xlsx?view="+Date.now(),{cache:"no-store"});
+  if(!r.ok)r=await fetch("https://raw.githubusercontent.com/"+OWNER+"/"+REPO+"/main/schedules/PP"+pp+".xls?view="+Date.now(),{cache:"no-store"});
+  if(!r.ok)throw Error("找不到 PP"+pp+" 對應的 Excel 檔案。");
+  const wb=XLSX.read(await r.arrayBuffer(),{type:"array",cellDates:true}),ws=wb.Sheets[wb.SheetNames[0]];
+  renderFullExcelSchedule(ws,pp);
+ }catch(e){host.textContent="Excel 班表讀取失敗："+e.message;}
+}
+function renderFullExcelSchedule(ws,pp){
+ const host=$("excelViewer");host.replaceChildren();
+ const range=XLSX.utils.decode_range("B1:U65"),table=document.createElement("table");
+ table.className="excel-grid full-excel-grid";const body=document.createElement("tbody");
+ const merges=ws["!merges"]||[],covered=new Set(),mergeStarts=new Map();
+ merges.forEach(m=>{if(m.s.r<=64&&m.e.r>=0&&m.s.c<=20&&m.e.c>=1){mergeStarts.set(m.s.r+","+m.s.c,m);for(let rr=m.s.r;rr<=m.e.r;rr++)for(let cc=m.s.c;cc<=m.e.c;cc++)if(rr!==m.s.r||cc!==m.s.c)covered.add(rr+","+cc);}});
+ const holidayCols=new Set(),sundayCols=new Set();
+ for(let col=5;col<=18;col++){const d=cellDate(ws[XLSX.utils.encode_cell({r:0,c:col})]);if(d){if(d.getDay()===0)sundayCols.add(col);if(holidayInfoForDate(d))holidayCols.add(col);}}
+ for(let rr=0;rr<=64;rr++){
+  const tr=document.createElement("tr"),height=ws["!rows"]?.[rr]?.hpt;if(height)tr.style.height=height+"pt";
+  for(let col=1;col<=20;col++){
+   if(covered.has(rr+","+col))continue;
+   const cell=ws[XLSX.utils.encode_cell({r:rr,c:col})],td=document.createElement("td");
+   const merge=mergeStarts.get(rr+","+col);if(merge){td.rowSpan=merge.e.r-merge.s.r+1;td.colSpan=merge.e.c-merge.s.c+1;}
+   const raw=String(cell?.w??cell?.v??"").trim();
+   td.textContent=/^[0-9]+(?:\\.[0-9]+)?$/.test(raw)?"":raw;
+   td.style.cssText=cssCell(cell);
+   const width=ws["!cols"]?.[col]?.wpx;if(width)td.style.width=width+"px";
+   if(col>=5&&col<=18&&sundayCols.has(col))td.classList.add("excel-sunday");
+   if(col>=5&&col<=18&&holidayCols.has(col)){td.classList.add("excel-holiday");const d=cellDate(ws[XLSX.utils.encode_cell({r:0,c:col})]),hi=holidayInfoForDate(d);if(hi)td.title=hi.name+" ("+hi.type+")";}
+   if(/^(AL|SL)$/i.test(raw))td.classList.add("excel-leave-code");
+   tr.append(td);
+  }
+  body.append(tr);
+ }
+ table.append(body);const sc=document.createElement("div");sc.className="full-excel-scroll";sc.append(table);host.append(sc);
+}
+$("excelPeriod").onchange=showExcelSchedule;
 async function showSelected(){const f=schedules[+$("period").value];if(!f)return;$("viewer").replaceChildren();const frame=document.createElement("iframe");frame.className="pdf-viewer";frame.title="PP"+f.pp+" 班表 PDF";frame.src=ADMIN_API+"/public/file?name="+encodeURIComponent(f.name);frame.setAttribute("loading","lazy");$("viewer").append(frame);}
 $("period").onchange=showSelected;
 async function adminRequest(p,o={}){const r=await fetch(ADMIN_API+p,{...o,credentials:"include",headers:{...(o.headers||{})}}),d=await r.json().catch(()=>({error:"伺服器回應錯誤"}));if(!r.ok)throw Error(d.error||"操作失敗");return d;}
 function msg(t,err=false){$("adminMessage").textContent=t;$("adminMessage").classList.toggle("error",err);}
 async function adminFiles(){const host=$("adminFiles");host.textContent="讀取中…";try{const d=await adminRequest("/api/files");host.replaceChildren();if(!d.files.length){host.textContent="目前沒有班表檔案。";return;}const names=d.files.map(f=>f.name),pairNames=name=>{const m=name.match(/^(.*)\.(pdf|xlsx?|)$/i);if(!m)return [name];const stem=m[1],ext=m[2].toLowerCase();if(ext==="pdf")return names.filter(x=>{const z=x.match(/^(.*)\.(xlsx?)$/i);return x===name||(z&&z[1].toLowerCase()===stem.toLowerCase());});if(ext==="xls"||ext==="xlsx")return names.filter(x=>{const z=x.match(/^(.*)\.pdf$/i);return x===name||(z&&z[1].toLowerCase()===stem.toLowerCase());});return [name];};const removeNames=async(list)=>{const unique=[...new Set(list)];let ok=[],fail=[];for(const name of unique){try{await adminRequest("/api/files?name="+encodeURIComponent(name),{method:"DELETE"});ok.push(name);}catch(e){fail.push(name+"："+e.message);}}return {ok,fail};};const controls=document.createElement("div");controls.className="file-bulk-controls";const allLabel=document.createElement("label"),all=document.createElement("input");all.type="checkbox";allLabel.append(all,document.createTextNode(" 全選"));const bulk=document.createElement("button");bulk.type="button";bulk.className="delete-btn";bulk.textContent="刪除勾選檔案";bulk.disabled=true;controls.append(allLabel,bulk);host.append(controls);const checks=[];const refresh=()=>{bulk.disabled=!checks.some(x=>x.checked);all.checked=checks.length>0&&checks.every(x=>x.checked);all.indeterminate=checks.some(x=>x.checked)&&!all.checked;};all.onchange=()=>{checks.forEach(x=>x.checked=all.checked);refresh();};d.files.forEach(f=>{const row=document.createElement("div");row.className="file-row";const left=document.createElement("label");left.className="file-row-select";const cb=document.createElement("input");cb.type="checkbox";cb.value=f.name;cb.setAttribute("aria-label","選取 "+f.name);cb.onchange=refresh;checks.push(cb);const n=document.createElement("strong");n.textContent=f.name;n.dataset.filename=f.name;left.append(cb,n);const b=document.createElement("button");b.className="delete-btn";b.textContent="刪除";b.onclick=async()=>{const targets=pairNames(f.name);if(!confirm("刪除以下檔案？\n"+targets.join("\n")+"\n\n同一 PP 的 PDF 與 Excel 會一起刪除。"))return;b.disabled=true;const result=await removeNames(targets);msg("刪除完成：成功 "+result.ok.length+" 個，失敗 "+result.fail.length+" 個。"+(result.fail.length?"\n"+result.fail.join("；"):""),result.fail.length>0);await adminFiles();await loadSchedules();};row.append(left,b);host.append(row);});bulk.onclick=async()=>{const selected=checks.filter(x=>x.checked).map(x=>x.value);if(!selected.length)return;const targets=[...new Set(selected.flatMap(pairNames))];if(!confirm("確定永久刪除選取檔案及其同一 PP 的配對檔案？\n"+targets.join("\n")))return;bulk.disabled=true;const result=await removeNames(targets);msg("批次刪除完成：成功 "+result.ok.length+" 個，失敗 "+result.fail.length+" 個。"+(result.fail.length?"\n"+result.fail.join("；"):""),result.fail.length>0);await adminFiles();await loadSchedules();};updateUploadLabels();}catch(e){host.textContent=e.message;}}
 async function checkAdmin(){const d=await adminRequest("/api/me");if(d.login!=="admin")throw Error("登入驗證未完成，請重新登入。");$("loginBox").hidden=true;$("adminTools").hidden=false;await adminFiles();const hd=await adminRequest("/api/holidays");holidayDates=hd.holidays||[];renderHolidayList();renderHolidayAdmin();return true;}
-function switchTab(tab){const views={schedule:["scheduleView","scheduleTab"],info:["infoView","infoTab"],manage:["manageView","manageTab"],search:["searchView","searchTab"]};Object.entries(views).forEach(([key,[view,button]])=>{$(view).hidden=key!==tab;$(button).classList.toggle("active",key===tab);});}
+function switchTab(tab){const views={schedule:["scheduleView","scheduleTab"],excel:["excelView","excelTab"],info:["infoView","infoTab"],manage:["manageView","manageTab"],search:["searchView","searchTab"]};Object.entries(views).forEach(([key,[view,button]])=>{$(view).hidden=key!==tab;$(button).classList.toggle("active",key===tab);});if(tab==="excel")loadExcelSchedule();}
 $("scheduleTab").onclick=()=>switchTab("schedule");
+$("excelTab").onclick=()=>switchTab("excel");
 $("manageTab").onclick=()=>switchTab("manage");
 $("infoTab").onclick=()=>switchTab("info");$("searchTab").onclick=()=>switchTab("search");
 $("loginBtn").onclick=async()=>{const username=$("adminUsername").value.trim(),password=$("adminPassword").value;const b=$("loginBtn");b.disabled=true;msg("正在驗證帳號密碼…");try{await adminRequest("/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username,password})});$("adminPassword").value="";await checkAdmin();msg("登入成功，管理功能已開啟。");}catch(e){msg(e.message,true);}finally{b.disabled=false;}};
