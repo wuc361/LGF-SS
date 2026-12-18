@@ -54,8 +54,7 @@
         </div>
         <div id="adminTools" hidden>
           <div class="upload-row">
-            <div class="field"><label for="ppNumber">PP 期別</label><input id="ppNumber" type="number" min="1" max="99" placeholder="例如 26"></div>
-            <div class="field file-field"><label for="scheduleFile">選擇檔案（可複選）</label><input id="scheduleFile" type="file" accept=".pdf,.xlsx,.xls" multiple><small class="upload-hint">多檔上傳時，檔名請使用 PP26.pdf、PP26.xlsx 等格式；單檔仍可用上方 PP 期別命名。</small></div>
+            <div class="field file-field"><label for="scheduleFile">選擇檔案（可單選或複選）</label><input id="scheduleFile" type="file" accept=".pdf,.xlsx,.xls" multiple><small class="upload-hint">單檔或多檔上傳方式相同，檔名請使用 PP26.pdf、PP26.xlsx 或 PP26.xls，系統會自動辨識 PP 期別。</small></div>
             <button id="uploadBtn" type="button">上傳</button>
             <button id="logoutBtn" class="secondary-btn" type="button">登出</button>
           </div>
@@ -68,6 +67,6 @@
     </section>
   </main>
   <footer>LOCAL GUARD FORCE</footer>
-  <script src="app-20261217-2.js?v=21"></script>
+  <script src="app-20261217-2.js?v=22"></script>
 </body>
 </html>
