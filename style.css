@@ -109,3 +109,17 @@ footer{text-align:center;padding:20px;color:#9aa7b6;font-size:11px;letter-spacin
 .guard-shift-days{display:flex;flex-wrap:wrap;gap:7px}
 .guard-shift-day{display:inline-block;padding:5px 8px;border-radius:6px;background:#eef3f8;font-variant-numeric:tabular-nums}
 @media(max-width:640px){.schedule-search{min-width:100%;max-width:none}.guard-shift-row{display:block}.guard-shift-row>strong{display:block;margin-bottom:6px}.guard-shift-days{gap:6px}.guard-shift-day{font-size:.9rem}}
+
+.search-panel{background:#fff;border:1px solid #e0e7ef;border-radius:16px;padding:24px;box-shadow:0 8px 28px #1d35570b}
+.search-panel h1{font-size:24px;color:#142a43;margin:0 0 8px}
+.search-intro{color:#64748b;font-size:14px;line-height:1.7;margin:0 0 18px}
+.search-panel .schedule-search{max-width:620px}
+.search-panel .guard-search-results{margin-top:22px}
+.excel-search-scroll{width:100%;overflow-x:auto;border:1px solid #d5dee8;border-radius:8px}
+.guard-excel-table{border-collapse:collapse;width:100%;min-width:850px;font-size:13px;font-variant-numeric:tabular-nums}
+.guard-excel-table th,.guard-excel-table td{border:1px solid #cbd5e1;padding:9px 10px;text-align:center;white-space:nowrap}
+.guard-excel-table thead th{background:#e8eef5;color:#20364f;font-weight:800}
+.guard-excel-table tbody th{background:#f4f6f8;text-align:left;color:#34465b;min-width:90px}
+.guard-excel-table tbody td{background:#fff}
+.guard-excel-table tbody tr:nth-child(even) td{background:#f8fafc}
+@media(max-width:640px){.search-panel{padding:16px}.search-panel h1{font-size:21px}.guard-excel-table th,.guard-excel-table td{padding:8px}}
