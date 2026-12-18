@@ -60,17 +60,27 @@ async function searchGuardSchedules(){
   }
   host.replaceChildren();
   if(!results.length){host.textContent="沒有找到符合姓名的班表，請確認姓名拼法，以及該 PP 是否已上傳 Excel。";return;}
+  const summary=document.createElement("section");summary.className="guard-result-summary";
+  const name=document.createElement("strong");name.textContent="查詢姓名："+$("guardSearch").value.trim();
+  const count=document.createElement("span");count.textContent="共找到 "+results.length+" 個 PP 期別";
+  summary.append(name,count);host.append(summary);
+  const grid=document.createElement("div");grid.className="guard-pp-grid";
   results.forEach(group=>{
    const section=document.createElement("section");section.className="guard-pp-result";
-   const title=document.createElement("h3");title.textContent="PP"+group.pp+(group.rows[0]?.label?"　POST："+group.rows[0].label:"");section.append(title);
+   const header=document.createElement("div");header.className="guard-pp-heading";
+   const title=document.createElement("h3");title.textContent="PP"+group.pp;
+   const post=document.createElement("span");post.className="guard-post";post.textContent="POST："+(group.rows[0]?.label||"—");
+   header.append(title,post);section.append(header);
    const scroll=document.createElement("div");scroll.className="excel-search-scroll";
    const table=document.createElement("table");table.className="guard-excel-table";
-   const thead=document.createElement("thead"),head=document.createElement("tr"),lh=document.createElement("th");lh.textContent="班別";head.append(lh);
-   group.dates.forEach(x=>{const th=document.createElement("th");th.textContent=x.date?(x.date.getMonth()+1)+"/"+x.date.getDate():"";head.append(th);});
+   const thead=document.createElement("thead"),head=document.createElement("tr");
+   const dateLabel=document.createElement("th");dateLabel.textContent="日期";head.append(dateLabel);
+   group.dates.forEach(x=>{const th=document.createElement("th");th.textContent=x.date?(x.date.getMonth()+1)+"/"+x.date.getDate():"—";head.append(th);});
    thead.append(head);table.append(thead);const tbody=document.createElement("tbody");
-   group.rows.forEach(row=>{const tr=document.createElement("tr"),th=document.createElement("th");th.textContent=row.label||"班別";tr.append(th);row.cells.forEach(x=>{const td=document.createElement("td");td.textContent=x.value;tr.append(td);});tbody.append(tr);});
-   table.append(tbody);scroll.append(table);section.append(scroll);host.append(section);
+   group.rows.forEach(row=>{const tr=document.createElement("tr"),th=document.createElement("th");th.textContent=row.label||"班別";tr.append(th);row.cells.forEach(x=>{const td=document.createElement("td");td.textContent=x.value||"—";tr.append(td);});tbody.append(tr);});
+   table.append(tbody);scroll.append(table);section.append(scroll);grid.append(section);
   });
+  host.append(grid);
  }catch(e){host.textContent="查詢失敗："+e.message;}finally{button.disabled=false;}
 }
 $("guardSearchBtn").onclick=searchGuardSchedules;
