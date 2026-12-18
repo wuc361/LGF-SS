@@ -32,4 +32,56 @@ $("loginBtn").onclick=async()=>{const username=$("adminUsername").value.trim(),p
 $("adminPassword").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click();});
 $("logoutBtn").onclick=async()=>{try{await adminRequest("/auth/logout",{method:"POST"});}catch{}$("loginBox").hidden=false;$("adminTools").hidden=true;msg("已登出。");};
 $("uploadBtn").onclick=async()=>{const files=[...$("scheduleFile").files];if(!files.length){msg("請選擇 PDF 或 Excel 檔案。",true);return;}const defaultPP=+$("ppNumber").value;if(files.length===1&&(!defaultPP||defaultPP>99)){msg("請輸入 PP 編號，例如 26。",true);return;}const jobs=files.map(file=>{const ext=file.name.split(".").pop().toLowerCase();const match=file.name.match(/^PP([0-9]+)\.(xlsx?|pdf)$/i);const pp=files.length===1?defaultPP:(match?+match[1]:0);return {file,pp,ext,name:"PP"+pp+"."+ext};});const btn=$("uploadBtn");btn.disabled=true;let ok=[],failed=[];try{for(let i=0;i<jobs.length;i++){const {file,pp,ext,name}=jobs[i];if(!/^(xlsx?|pdf)$/.test(ext)||!pp||pp>99){failed.push(file.name+"：檔名需為 PP編號.pdf／xlsx／xls");continue;}if(file.size>10*1024*1024){failed.push(name+"：超過 10 MB");continue;}msg("正在上傳 "+(i+1)+"/"+jobs.length+"："+name+"…");try{const bytes=new Uint8Array(await file.arrayBuffer());let binary="";for(let j=0;j<bytes.length;j+=0x8000)binary+=String.fromCharCode(...bytes.subarray(j,j+0x8000));await adminRequest("/api/upload",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,content:btoa(binary)})});ok.push(name);}catch(e){failed.push(name+"："+e.message);}}$("scheduleFile").value="";await adminFiles();await loadSchedules();const summary="上傳完成：成功 "+ok.length+" 個，失敗 "+failed.length+" 個。"+(ok.length?"\n成功："+ok.join("、"):"")+(failed.length?"\n失敗："+failed.join("；"):"");msg(summary,failed.length>0);}finally{btn.disabled=false;}};
+
+function normalizeGuardName(s){return String(s||"").normalize("NFKC").toLowerCase().replace(/[，、]/g,",").replace(/\\s+/g," ").trim();}
+async function searchGuardSchedules(){
+ const query=normalizeGuardName($("guardSearch").value),host=$("guardSearchResults");
+ host.replaceChildren();
+ if(!query){host.textContent="請輸入姓名後搜尋。";return;}
+ const button=$("guardSearchBtn");button.disabled=true;
+ const heading=document.createElement("div");heading.className="search-status";heading.textContent="正在搜尋各 PP Excel 班表…";host.append(heading);
+ try{
+  const results=[];
+  const ordered=[...schedules].sort((a,b)=>+a.pp-+b.pp);
+  for(const f of ordered){
+   const url="https://raw.githubusercontent.com/"+OWNER+"/"+REPO+"/main/schedules/PP"+f.pp+".xlsx";
+   const r=await fetch(url,{cache:"no-store"});if(!r.ok)continue;
+   const wb=XLSX.read(await r.arrayBuffer(),{type:"array",cellDates:true});
+   const ws=wb.Sheets[wb.SheetNames[0]];if(!ws)continue;
+   const dates=[];for(let c=5;c<=18;c++){const d=cellDate(ws[XLSX.utils.encode_cell({r:0,c})]);if(d)dates.push({col:c,date:d});}
+   const today=new Date();today.setHours(0,0,0,0);
+   const rows=[];
+   const range=XLSX.utils.decode_range(ws["!ref"]||"A1:U63");
+   for(let rr=1;rr<=Math.min(range.e.r,200);rr++){
+    let found=false;
+    for(let cc=1;cc<=Math.min(range.e.c,20);cc++){
+     const value=ws[XLSX.utils.encode_cell({r:rr,c:cc})]?.v;
+     if(value!=null&&normalizeGuardName(value).includes(query)){found=true;break;}
+    }
+    if(!found)continue;
+    const label=String(ws[XLSX.utils.encode_cell({r:rr,c:4})]?.w??ws[XLSX.utils.encode_cell({r:rr,c:4})]?.v??"").trim();
+    const shifts=dates.map(x=>({date:x.date,value:ws[XLSX.utils.encode_cell({r:rr,c:x.col})]?.w??ws[XLSX.utils.encode_cell({r:rr,c:x.col})]?.v})).filter(x=>x.value!==undefined&&x.value!==null&&String(x.value).trim()!==""&&x.date>=today);
+    if(shifts.length)rows.push({label,shifts});
+   }
+   if(rows.length)results.push({pp:+f.pp,rows});
+  }
+  host.replaceChildren();
+  if(!results.length){host.textContent="沒有找到符合姓名的未來班表，請確認姓名拼法或 Excel 是否已上傳。";return;}
+  results.forEach(group=>{
+   const section=document.createElement("section");section.className="guard-pp-result";
+   const title=document.createElement("h3");title.textContent="PP"+group.pp;section.append(title);
+   group.rows.forEach(row=>{
+    const line=document.createElement("div");line.className="guard-shift-row";
+    const label=document.createElement("strong");label.textContent=row.label||"班別";
+    const days=document.createElement("div");days.className="guard-shift-days";
+    row.shifts.forEach(item=>{const cell=document.createElement("span");cell.className="guard-shift-day";cell.textContent=(item.date.getMonth()+1)+"/"+item.date.getDate()+"  "+item.value;days.append(cell);});
+    line.append(label,days);section.append(line);
+   });
+   host.append(section);
+  });
+ }catch(e){host.textContent="查詢失敗："+e.message;}
+ finally{button.disabled=false;}
+}
+$("guardSearchBtn").onclick=searchGuardSchedules;
+$("guardSearch").addEventListener("keydown",e=>{if(e.key==="Enter")searchGuardSchedules();});
 loadHolidays();$("holidayForm").onsubmit=async e=>{e.preventDefault();const date=$("holidayDate").value,name=$("holidayName").value.trim(),type=$("holidayType").value,original=$("holidayOriginalDate").value;if(!date||!name){msg("請填寫日期及假日名稱。",true);return;}const entry={date,name,type};if(original){const i=holidayDates.findIndex(x=>x.date===original);if(i>=0)holidayDates[i]=entry;}else{if(holidayDates.some(x=>x.date===date)){msg("該日期已有假日資料，請使用編輯功能。",true);return;}holidayDates.push(entry);}try{await saveHolidays();}catch(err){msg(err.message,true);}};$("holidayForm").addEventListener("reset",()=>{setTimeout(()=>{$("holidayOriginalDate").value="";$("holidaySaveBtn").textContent="新增假日";},0);});loadSchedules();checkAdmin().catch(()=>{$("loginBox").hidden=false;$("adminTools").hidden=true;});
