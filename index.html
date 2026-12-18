@@ -26,6 +26,11 @@
           <label for="period">選擇班表</label>
           <select id="period"><option value="">正在讀取…</option></select>
         </div>
+        <div class="schedule-search">
+          <label for="guardSearch">查詢人員未來班表</label>
+          <div class="search-controls"><input id="guardSearch" type="search" placeholder="輸入姓名，例如 Yao, James" autocomplete="off"><button id="guardSearchBtn" type="button">搜尋</button></div>
+          <div id="guardSearchResults" class="guard-search-results" aria-live="polite"></div>
+        </div>
       </section>
       <section id="viewer" class="viewer"><div class="empty">班表載入中…</div></section>
     </section>
