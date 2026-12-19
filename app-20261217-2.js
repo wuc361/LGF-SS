@@ -92,10 +92,12 @@ function renderFullExcelSchedule(ws,pp){
   const firstHeight=firstRow?.getBoundingClientRect().height||0;
   const firstCol=firstRow?.querySelector('[data-excel-col="1"]');
   const secondCol=firstRow?.querySelector('[data-excel-col="2"]');
+  const thirdCol=firstRow?.querySelector('[data-excel-col="3"]');
+  const w1=firstCol?.getBoundingClientRect().width||0;
+  const w2=secondCol?.getBoundingClientRect().width||0;
   sc.style.setProperty("--freeze-row1-height",firstHeight+"px");
-  sc.style.setProperty("--freeze-col1-width",(firstCol?.getBoundingClientRect().width||0)+"px");
-  sc.style.setProperty("--freeze-col2-left",(firstCol?.getBoundingClientRect().width||0)+"px");
-  sc.style.setProperty("--freeze-col2-width",(secondCol?.getBoundingClientRect().width||0)+"px");
+  sc.style.setProperty("--freeze-col2-left",w1+"px");
+  sc.style.setProperty("--freeze-col3-left",(w1+w2)+"px");
  });
 }
 $("excelPeriod").onchange=showExcelSchedule;
