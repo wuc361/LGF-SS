@@ -84,6 +84,11 @@
       "date": "2027-12-24",
       "name": "Christmas Day + Constitution Day",
       "type": "***"
+    },
+    {
+      "date": "2027-02-04",
+      "name": "Lunar New Year 4",
+      "type": "**"
     }
   ]
 }
