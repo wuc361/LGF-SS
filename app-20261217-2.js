@@ -73,7 +73,7 @@ function renderFullExcelSchedule(ws,pp){
    const cell=ws[XLSX.utils.encode_cell({r:rr,c:col})],td=document.createElement("td");
    td.dataset.excelRow=String(rr);td.dataset.excelCol=String(col);
    if(rr<=1)td.classList.add("freeze-top");
-   if(col<=3)td.classList.add("freeze-left");
+   if(col===1)td.classList.add("freeze-left");
    const merge=mergeStarts.get(rr+","+col);if(merge){td.rowSpan=merge.e.r-merge.s.r+1;td.colSpan=merge.e.c-merge.s.c+1;}
    const raw=String(cell?.w??cell?.v??"").trim();
    td.textContent=(col===2||!/^[0-9]+(?:\.[0-9]+)?$/.test(raw))?raw:"";
@@ -88,16 +88,9 @@ function renderFullExcelSchedule(ws,pp){
  }
  table.append(body);const sc=document.createElement("div");sc.className="full-excel-scroll";sc.append(table);host.append(sc);
  requestAnimationFrame(()=>{
-  const firstRow=body.rows[0],secondRow=body.rows[1];
+  const firstRow=body.rows[0];
   const firstHeight=firstRow?.getBoundingClientRect().height||0;
-  const firstCol=firstRow?.querySelector('[data-excel-col="1"]');
-  const secondCol=firstRow?.querySelector('[data-excel-col="2"]');
-  const thirdCol=firstRow?.querySelector('[data-excel-col="3"]');
-  const w1=firstCol?.getBoundingClientRect().width||0;
-  const w2=secondCol?.getBoundingClientRect().width||0;
   sc.style.setProperty("--freeze-row1-height",firstHeight+"px");
-  sc.style.setProperty("--freeze-col2-left",w1+"px");
-  sc.style.setProperty("--freeze-col3-left",(w1+w2)+"px");
  });
 }
 $("excelPeriod").onchange=showExcelSchedule;
