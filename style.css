@@ -251,10 +251,11 @@ footer{text-align:center;padding:20px;color:#9aa7b6;font-size:11px;letter-spacin
 }
 
 
-/* Excel freeze panes at D3: keep rows 1-2 and columns A-C visible */
+/* Excel freeze panes at D3: keep rows 1-2 and columns A-C visible */\n#excelViewer{overflow:visible}
 .full-excel-scroll{position:relative;isolation:isolate}
 .full-excel-grid td.freeze-top{position:sticky;top:0;z-index:5}
 .full-excel-grid tr:nth-child(2) td.freeze-top{top:var(--freeze-row1-height,27px);z-index:5}
 .full-excel-grid td.freeze-left[data-excel-col="1"]{position:sticky;left:0;z-index:6}
 .full-excel-grid td.freeze-left[data-excel-col="2"]{position:sticky;left:var(--freeze-col2-left,80px);z-index:6}
+.full-excel-grid td.freeze-left[data-excel-col="3"]{position:sticky;left:var(--freeze-col3-left,160px);z-index:6}
 .full-excel-grid td.freeze-top.freeze-left{z-index:8}
