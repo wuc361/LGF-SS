@@ -218,3 +218,34 @@ footer{text-align:center;padding:20px;color:#9aa7b6;font-size:11px;letter-spacin
   .guard-combined-table th,.guard-combined-table td{padding:6px 4px}
   .search-panel{padding:12px}
 }
+
+
+/* Refined holiday administration layout */
+.holiday-admin{
+  margin-top:30px;
+  padding:24px;
+  border:1px solid #e3eaf1;
+  border-radius:14px;
+  background:linear-gradient(180deg,#fbfcfe 0%,#fff 100%);
+}
+.holiday-admin h2{font-size:20px;letter-spacing:.01em}
+.holiday-admin>.info-note{margin:8px 0 20px;line-height:1.65}
+.holiday-form{gap:16px;margin:20px 0 22px}
+.holiday-form .field{gap:7px}
+.holiday-form .field label{font-size:13px;color:#53657a}
+.holiday-form input,.holiday-form select{
+  min-height:44px;
+  border-color:#d4dde7;
+  background:#fff;
+  transition:border-color .18s,box-shadow .18s;
+}
+.holiday-form input:focus,.holiday-form select:focus{
+  outline:none;border-color:#b98b4c;box-shadow:0 0 0 3px #b98b4c20;
+}
+.holiday-form button{min-height:44px;transition:filter .18s,transform .18s}
+.holiday-form button:hover{filter:brightness(1.04);transform:translateY(-1px)}
+.holiday-admin-row{padding:13px 4px}
+@media(max-width:520px){
+  .holiday-admin{padding:17px 13px}
+  .holiday-form{gap:13px}
+}
