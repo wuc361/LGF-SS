@@ -79,6 +79,41 @@
       "date": "2027-12-24",
       "name": "Christmas Day + Constitution Day",
       "type": "***"
+    },
+    {
+      "date": "2027-02-04",
+      "name": "Lunar New Year",
+      "type": "**"
+    },
+    {
+      "date": "2027-02-05",
+      "name": "Lunar New Year",
+      "type": "**"
+    },
+    {
+      "date": "2027-02-06",
+      "name": "Lunar New Year",
+      "type": "**"
+    },
+    {
+      "date": "2027-02-07",
+      "name": "Lunar New Year",
+      "type": "**"
+    },
+    {
+      "date": "2027-02-08",
+      "name": "Lunar New Year",
+      "type": "**"
+    },
+    {
+      "date": "2027-02-09",
+      "name": "Lunar New Year",
+      "type": "**"
+    },
+    {
+      "date": "2027-02-10",
+      "name": "Lunar New Year",
+      "type": "**"
     }
   ]
 }
