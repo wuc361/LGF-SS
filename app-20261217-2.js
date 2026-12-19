@@ -71,6 +71,9 @@ function renderFullExcelSchedule(ws,pp){
   for(let col=1;col<=20;col++){
    if(col===4||covered.has(rr+","+col))continue;
    const cell=ws[XLSX.utils.encode_cell({r:rr,c:col})],td=document.createElement("td");
+   td.dataset.excelRow=String(rr);td.dataset.excelCol=String(col);
+   if(rr<=1)td.classList.add("freeze-top");
+   if(col<=3)td.classList.add("freeze-left");
    const merge=mergeStarts.get(rr+","+col);if(merge){td.rowSpan=merge.e.r-merge.s.r+1;td.colSpan=merge.e.c-merge.s.c+1;}
    const raw=String(cell?.w??cell?.v??"").trim();
    td.textContent=(col===2||!/^[0-9]+(?:\.[0-9]+)?$/.test(raw))?raw:"";
@@ -84,6 +87,16 @@ function renderFullExcelSchedule(ws,pp){
   body.append(tr);
  }
  table.append(body);const sc=document.createElement("div");sc.className="full-excel-scroll";sc.append(table);host.append(sc);
+ requestAnimationFrame(()=>{
+  const firstRow=body.rows[0],secondRow=body.rows[1];
+  const firstHeight=firstRow?.getBoundingClientRect().height||0;
+  const firstCol=firstRow?.querySelector('[data-excel-col="1"]');
+  const secondCol=firstRow?.querySelector('[data-excel-col="2"]');
+  sc.style.setProperty("--freeze-row1-height",firstHeight+"px");
+  sc.style.setProperty("--freeze-col1-width",(firstCol?.getBoundingClientRect().width||0)+"px");
+  sc.style.setProperty("--freeze-col2-left",(firstCol?.getBoundingClientRect().width||0)+"px");
+  sc.style.setProperty("--freeze-col2-width",(secondCol?.getBoundingClientRect().width||0)+"px");
+ });
 }
 $("excelPeriod").onchange=showExcelSchedule;
 async function showSelected(){const f=schedules[+$("period").value];if(!f)return;$("viewer").replaceChildren();const frame=document.createElement("iframe");frame.className="pdf-viewer";frame.title="PP"+f.pp+" 班表 PDF";frame.src=ADMIN_API+"/public/file?name="+encodeURIComponent(f.name);frame.setAttribute("loading","lazy");$("viewer").append(frame);}
