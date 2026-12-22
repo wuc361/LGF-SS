@@ -112,11 +112,10 @@ function renderFullExcelSchedule(ws,pp){
    td.style.backgroundColor="#fff";
    const width=ws["!cols"]?.[col]?.wpx;if(width)td.style.width=width+"px";
    if(col>=5&&col<=18&&sundayCols.has(col))td.classList.add("excel-sunday");
-   if(rr<=1&&col>=5&&col<=18&&holidayCols.has(col)){td.classList.add("excel-holiday");const d=cellDate(ws[XLSX.utils.encode_cell({r:0,c:col})]),hi=holidayInfoForDate(d);if(hi)td.title=hi.name+" ("+hi.type+")";}
+   if(rr===1&&col>=5&&col<=18&&holidayCols.has(col)){td.classList.add("excel-holiday");const d=cellDate(ws[XLSX.utils.encode_cell({r:0,c:col})]),hi=holidayInfoForDate(d);if(hi)td.title=hi.name+" ("+hi.type+")";}
    if(col>=5&&col<=18){
     const code=raw.toUpperCase().replace(/\s+/g,"");
-    if(code==="AL")td.classList.add("excel-code-al");
-    else if(code==="SL")td.classList.add("excel-code-sl");
+    if(/(^|[^A-Z])(?:AL|SL)(?=$|[^A-Z])/.test(code)||/(^|[^A-Z0-9])S4(?=$|[^A-Z0-9])/.test(code))td.classList.add("excel-code-al");
     else if(code==="XA"||code==="XA*")td.classList.add("excel-code-xa");
     else if(code==="XH"||code==="XH*")td.classList.add("excel-code-xh");
     if(/^X[AH]\*?$/.test(code))td.title=code+" 班別";
@@ -126,11 +125,12 @@ function renderFullExcelSchedule(ws,pp){
   body.append(tr);
   const dividerLabels={15:"MCAC",37:"SCAC",45:"CCAC",55:"Release"};
   if(rr===7||Object.prototype.hasOwnProperty.call(dividerLabels,rr)){
-   const divider=document.createElement("tr");divider.className=rr===7?"excel-heavy-divider":"excel-section-divider";
+   const divider=document.createElement("tr");divider.className=rr===7?"excel-heavy-divider":"excel-section-divider";if(dividerLabels[rr])divider.dataset.section=dividerLabels[rr];
    const labelCell=document.createElement("td");labelCell.colSpan=17;labelCell.textContent=dividerLabels[rr]||"";divider.append(labelCell);body.append(divider);
   }
  }
  table.append(body);const sc=document.createElement("div");sc.className="full-excel-scroll";sc.append(table);host.append(sc);
+ document.querySelectorAll("[data-jump-section]").forEach(btn=>{btn.onclick=()=>{const target=table.querySelector(`[data-section="${btn.dataset.jumpSection}"]`);if(target)sc.scrollTo({top:target.offsetTop,behavior:"smooth"});};});
  renderSideInfo(ws);
  requestAnimationFrame(()=>{
   const firstRow=body.rows[0];
@@ -219,9 +219,8 @@ async function searchGuardSchedules(){
   const scroll=document.createElement("div");scroll.className="excel-search-scroll guard-combined-scroll";
   const table=document.createElement("table");table.className="guard-excel-table guard-combined-table";
   const thead=document.createElement("thead"),weekdays=document.createElement("tr");weekdays.className="weekday-row";
-  const holidayWeekdays=new Set();results.forEach(group=>group.dates.forEach((x,i)=>{if(holidayInfoForDate(x.date))holidayWeekdays.add(i);}));
   const corner=document.createElement("th");corner.textContent="星期";weekdays.append(corner);
-  ["Sun","Mon","Tue","Wed","Thu","Fri","Sat","Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach((day,i)=>{const th=document.createElement("th");th.textContent=day;if(holidayWeekdays.has(i))th.classList.add("holiday-column");weekdays.append(th);});
+  ["Sun","Mon","Tue","Wed","Thu","Fri","Sat","Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(day=>{const th=document.createElement("th");th.textContent=day;weekdays.append(th);});
   thead.append(weekdays);table.append(thead);
   const tbody=document.createElement("tbody");
   results.forEach(group=>{
@@ -229,8 +228,10 @@ async function searchGuardSchedules(){
    const ppCell=document.createElement("th");ppCell.colSpan=15;ppCell.textContent="PP"+group.pp+"　　POST："+(group.rows[0]?.label||"—");ppRow.append(ppCell);tbody.append(ppRow);
    const dateRow=document.createElement("tr");dateRow.className="pp-date-row";
    const dateTitle=document.createElement("th");dateTitle.textContent="日期";dateRow.append(dateTitle);
-   group.dates.forEach((x,i)=>{const td=document.createElement("td");td.textContent=x.date?(x.date.getMonth()+1)+"/"+x.date.getDate():"";if(i===0||i===7)td.classList.add("sunday-column");const holiday=holidayInfoForDate(x.date);if(holiday){td.classList.add("holiday-column");td.title=holiday.name+" ("+holiday.type+")";}dateRow.append(td);});tbody.append(dateRow);
-   group.rows.forEach(row=>{const tr=document.createElement("tr"),th=document.createElement("th");th.textContent="班別";tr.append(th);row.cells.forEach((x,i)=>{const td=document.createElement("td");const raw=String(x.value??"").trim();td.textContent=/^[0-9]+(?:\.[0-9]+)?$/.test(raw)?"":raw;if(/^(AL|SL)$/i.test(raw))td.classList.add("leave-code");if(/^X[AH]\*?$/i.test(raw)){td.classList.add("holiday-column");td.title="XA / XH 班別";}if(i===0||i===7)td.classList.add("sunday-column");tr.append(td);});tbody.append(tr);});
+   const todayKey=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+   const keyOf=d=>d?d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"):"";
+   group.dates.forEach((x,i)=>{const td=document.createElement("td");td.textContent=x.date?(x.date.getMonth()+1)+"/"+x.date.getDate():"";if(i===0||i===7)td.classList.add("sunday-column");const holiday=holidayInfoForDate(x.date);if(holiday){td.classList.add("holiday-column");td.title=holiday.name+" ("+holiday.type+")";}if(keyOf(x.date)===todayKey)td.classList.add("today-focus");dateRow.append(td);});tbody.append(dateRow);
+   group.rows.forEach(row=>{const tr=document.createElement("tr"),th=document.createElement("th");th.textContent="班別";tr.append(th);row.cells.forEach((x,i)=>{const td=document.createElement("td");const raw=String(x.value??"").trim();td.textContent=/^[0-9]+(?:\.[0-9]+)?$/.test(raw)?"":raw;const code=raw.toUpperCase();if(/(^|[^A-Z])(?:AL|SL)(?=$|[^A-Z])/.test(code)||/(^|[^A-Z0-9])S4(?=$|[^A-Z0-9])/.test(code))td.classList.add("leave-code");if(/^X[AH]\*?$/i.test(raw)){td.classList.add("holiday-column");td.title="XA / XH 班別";}if(i===0||i===7)td.classList.add("sunday-column");if(keyOf(x.date)===todayKey)td.classList.add("today-focus");tr.append(td);});tbody.append(tr);});
   });
   table.append(tbody);scroll.append(table);host.append(scroll);
  }catch(e){host.textContent="查詢失敗："+e.message;}finally{button.disabled=false;}
