@@ -130,7 +130,17 @@ function renderFullExcelSchedule(ws,pp){
   }
  }
  table.append(body);const sc=document.createElement("div");sc.className="full-excel-scroll";sc.append(table);host.append(sc);
- document.querySelectorAll("[data-jump-section]").forEach(btn=>{btn.onclick=()=>{const target=table.querySelector(`[data-section="${btn.dataset.jumpSection}"]`);if(target)sc.scrollTo({top:target.offsetTop,behavior:"smooth"});};});
+ document.querySelectorAll("[data-jump-section]").forEach(btn=>{
+  btn.onclick=()=>{
+   const section=String(btn.dataset.jumpSection||"").trim().toUpperCase();
+   const target=Array.from(table.querySelectorAll("tr[data-section]")).find(row=>String(row.dataset.section||"").trim().toUpperCase()===section);
+   if(!target)return;
+   const stickyRows=Array.from(body.rows).filter(row=>row.querySelector("td.freeze-top"));
+   const stickyHeight=stickyRows.slice(0,2).reduce((sum,row)=>sum+row.getBoundingClientRect().height,0);
+   const targetTop=target.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop;
+   sc.scrollTo({top:Math.max(0,targetTop-stickyHeight),behavior:"smooth"});
+  };
+ });
  renderSideInfo(ws);
  requestAnimationFrame(()=>{
   const firstRow=body.rows[0];
