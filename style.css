@@ -285,3 +285,20 @@ footer{text-align:center;padding:20px;color:#9aa7b6;font-size:11px;letter-spacin
 .excel-side-table td{background:#fff!important;border:1px solid #cbd5e1;padding:5px 7px;white-space:pre-wrap;min-width:38px;vertical-align:middle}
 .excel-side-toggle{position:fixed;z-index:51;right:12px;top:112px;box-shadow:0 4px 14px #172b4533}
 @media(max-width:640px){.excel-side-panel{top:auto;bottom:12px;right:8px;width:min(270px,78vw);max-height:45dvh}.excel-side-toggle{top:auto;bottom:12px;right:8px}}
+
+
+/* Compact code legend: hidden by default, content-sized, separators only between different codes */
+.excel-side-panel{width:max-content;max-width:min(92vw,420px);max-height:70dvh;top:112px;right:12px}
+.excel-side-panel[hidden]{display:none}
+.excel-side-head{padding:3px 5px;gap:6px}
+.excel-side-head strong{font-size:12px;line-height:1.2}
+.excel-side-hide,.excel-side-toggle{padding:3px 6px;font-size:11px;line-height:1.2}
+.excel-side-content{width:max-content;max-width:100%;overflow:auto}
+.excel-side-table{width:auto;table-layout:auto;font-size:11px;line-height:1.2;border-collapse:collapse}
+.excel-side-table td{border:0!important;padding:1px 4px!important;min-width:0!important;width:auto!important;white-space:nowrap!important;line-height:1.2}
+.excel-side-table td.excel-side-new-code{border-top:1px solid #64748b!important}
+.excel-side-toggle{position:fixed;z-index:51;right:12px;top:112px;box-shadow:0 3px 10px #172b4526}
+@media(max-width:640px){
+ .excel-side-panel{top:auto;bottom:12px;right:8px;width:max-content;max-width:92vw;max-height:45dvh}
+ .excel-side-toggle{top:auto;bottom:12px;right:8px}
+}
