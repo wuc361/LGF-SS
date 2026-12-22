@@ -59,26 +59,32 @@ async function showExcelSchedule(){
 }
 function renderSideInfo(ws){
  const old=document.getElementById("excelSidePanel");if(old)old.remove();
- const panel=document.createElement("aside");panel.id="excelSidePanel";panel.className="excel-side-panel";
+ const oldToggle=document.getElementById("excelSideToggle");if(oldToggle)oldToggle.remove();
+ const panel=document.createElement("aside");panel.id="excelSidePanel";panel.className="excel-side-panel";panel.hidden=true;
  const head=document.createElement("div");head.className="excel-side-head";
- const title=document.createElement("strong");title.textContent="側邊資訊（T1-U21）";
- const hide=document.createElement("button");hide.type="button";hide.className="excel-side-hide";hide.textContent="隱藏";hide.setAttribute("aria-label","隱藏側邊資訊");
+ const title=document.createElement("strong");title.textContent="代碼";
+ const hide=document.createElement("button");hide.type="button";hide.className="excel-side-hide";hide.textContent="隱藏";hide.setAttribute("aria-label","隱藏代碼");
  head.append(title,hide);
  const content=document.createElement("div");content.className="excel-side-content";
  const table=document.createElement("table");table.className="excel-side-table";
  const body=document.createElement("tbody");
- for(let rr=0;rr<21;rr++){
+ let previousCode="";
+ for(let rr=2;rr<=20;rr++){
   const tr=document.createElement("tr");
-  for(let col=19;col<=20;col++){
-   const cell=ws[XLSX.utils.encode_cell({r:rr,c:col})],td=document.createElement("td");
-   const raw=String(cell?.w??cell?.v??"").trim();td.textContent=raw;td.style.cssText=cssCell(cell);td.style.backgroundColor="#fff";
-   const width=ws["!cols"]?.[col]?.wpx;if(width)td.style.width=width+"px";
+  const codeCell=ws[XLSX.utils.encode_cell({r:rr,c:19})],timeCell=ws[XLSX.utils.encode_cell({r:rr,c:20})];
+  const code=String(codeCell?.w??codeCell?.v??"").trim();
+  const differentCode=!!code&&!!previousCode&&code!==previousCode;
+  for(const [col,cell] of [[19,codeCell],[20,timeCell]]){
+   const td=document.createElement("td");
+   td.textContent=String(cell?.w??cell?.v??"").trim();td.style.cssText=cssCell(cell);td.style.backgroundColor="#fff";
+   if(differentCode)td.classList.add("excel-side-new-code");
    tr.append(td);
   }
   body.append(tr);
+  if(code)previousCode=code;
  }
  table.append(body);content.append(table);panel.append(head,content);
- const toggle=document.createElement("button");toggle.type="button";toggle.id="excelSideToggle";toggle.className="excel-side-toggle";toggle.textContent="顯示側邊資訊";toggle.hidden=true;
+ const toggle=document.createElement("button");toggle.type="button";toggle.id="excelSideToggle";toggle.className="excel-side-toggle";toggle.textContent="代碼";toggle.hidden=false;
  hide.onclick=()=>{panel.hidden=true;toggle.hidden=false;};
  toggle.onclick=()=>{panel.hidden=false;toggle.hidden=true;};
  document.body.append(panel,toggle);
