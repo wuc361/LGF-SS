@@ -18,7 +18,7 @@ label{font-size:14px;font-weight:750;color:#35465b;white-space:nowrap}
 select{font:inherit;font-size:15px;padding:11px 42px 11px 14px;border:1px solid #cbd5e1;border-radius:10px;background:#f9fbfd;color:#17263a;min-width:min(420px,100%);outline:none}
 select:focus,.field input:focus{border-color:#b58a4b;box-shadow:0 0 0 3px #b58a4b20}
 .viewer{background:#fff;border:1px solid #e0e7ef;border-radius:16px;padding:10px;overflow:auto;min-height:180px;box-shadow:0 8px 28px #1d35570b}
-.pdf-viewer{display:block;width:100%;height:calc(100vh - 155px);min-height:680px;border:0;border-radius:10px;background:#fff}
+
 .empty{text-align:center;color:#718096;padding:60px 10px}
 .admin-panel{padding:26px;max-width:900px;margin:0 auto}
 .admin-panel h1{font-size:25px;margin:0 0 22px;color:#142a43}
@@ -54,7 +54,7 @@ footer{text-align:center;padding:20px;color:#9aa7b6;font-size:11px;letter-spacin
  .selector{align-items:stretch;flex-direction:column;gap:8px}
  select{width:100%;min-width:0}
  .viewer{padding:5px;border-radius:12px}
- .pdf-viewer{height:calc(100dvh - 120px);min-height:560px}
+ 
  .admin-panel{padding:18px}
  .login-box{grid-template-columns:1fr}
  .login-box button{width:100%}
