@@ -146,7 +146,7 @@ function holidayInfoForDate(date){
  }
  return null;
 }
-function normalizeGuardName(s){return String(s||"").normalize("NFKC").toLowerCase().replace(/[，、]/g,",").replace(/\\s+/g," ").trim();}
+function normalizeGuardName(s){return String(s||"").normalize("NFKC").toLowerCase().replace(/[，、]/g,",").replace(/\s+/g," ").trim();}
 async function searchGuardSchedules(){
  const query=normalizeGuardName($("guardSearch").value),host=$("guardSearchResults");
  host.replaceChildren();if(!query){host.textContent="請輸入姓名後搜尋。";return;}
