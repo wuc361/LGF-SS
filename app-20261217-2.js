@@ -57,6 +57,32 @@ async function showExcelSchedule(){
   renderFullExcelSchedule(ws,pp);
  }catch(e){host.textContent="Excel 班表讀取失敗："+e.message;}
 }
+function renderSideInfo(ws){
+ const old=document.getElementById("excelSidePanel");if(old)old.remove();
+ const panel=document.createElement("aside");panel.id="excelSidePanel";panel.className="excel-side-panel";
+ const head=document.createElement("div");head.className="excel-side-head";
+ const title=document.createElement("strong");title.textContent="側邊資訊（T1-U21）";
+ const hide=document.createElement("button");hide.type="button";hide.className="excel-side-hide";hide.textContent="隱藏";hide.setAttribute("aria-label","隱藏側邊資訊");
+ head.append(title,hide);
+ const content=document.createElement("div");content.className="excel-side-content";
+ const table=document.createElement("table");table.className="excel-side-table";
+ const body=document.createElement("tbody");
+ for(let rr=0;rr<21;rr++){
+  const tr=document.createElement("tr");
+  for(let col=19;col<=20;col++){
+   const cell=ws[XLSX.utils.encode_cell({r:rr,c:col})],td=document.createElement("td");
+   const raw=String(cell?.w??cell?.v??"").trim();td.textContent=raw;td.style.cssText=cssCell(cell);td.style.backgroundColor="#fff";
+   const width=ws["!cols"]?.[col]?.wpx;if(width)td.style.width=width+"px";
+   tr.append(td);
+  }
+  body.append(tr);
+ }
+ table.append(body);content.append(table);panel.append(head,content);
+ const toggle=document.createElement("button");toggle.type="button";toggle.id="excelSideToggle";toggle.className="excel-side-toggle";toggle.textContent="顯示側邊資訊";toggle.hidden=true;
+ hide.onclick=()=>{panel.hidden=true;toggle.hidden=false;};
+ toggle.onclick=()=>{panel.hidden=false;toggle.hidden=true;};
+ document.body.append(panel,toggle);
+}
 function renderFullExcelSchedule(ws,pp){
  const host=$("excelViewer");host.replaceChildren();
  const table=document.createElement("table");
@@ -77,7 +103,7 @@ function renderFullExcelSchedule(ws,pp){
    const raw=String(cell?.w??cell?.v??"").trim();
    td.textContent=(col===2||!/^[0-9]+(?:\.[0-9]+)?$/.test(raw))?raw:"";
    td.style.cssText=cssCell(cell);
-   if(rr<=1&&!td.style.backgroundColor)td.style.backgroundColor="#fff";
+   td.style.backgroundColor="#fff";
    const width=ws["!cols"]?.[col]?.wpx;if(width)td.style.width=width+"px";
    if(col>=5&&col<=18&&sundayCols.has(col))td.classList.add("excel-sunday");
    if(rr<=1&&col>=5&&col<=18&&holidayCols.has(col)){td.classList.add("excel-holiday");const d=cellDate(ws[XLSX.utils.encode_cell({r:0,c:col})]),hi=holidayInfoForDate(d);if(hi)td.title=hi.name+" ("+hi.type+")";}
@@ -86,8 +112,14 @@ function renderFullExcelSchedule(ws,pp){
    tr.append(td);
   }
   body.append(tr);
+  const dividerLabels={15:"MCAC",37:"SCAC",45:"CCAC",55:"Release"};
+  if(rr===7||Object.prototype.hasOwnProperty.call(dividerLabels,rr)){
+   const divider=document.createElement("tr");divider.className=rr===7?"excel-heavy-divider":"excel-section-divider";
+   const labelCell=document.createElement("td");labelCell.colSpan=17;labelCell.textContent=dividerLabels[rr]||"";divider.append(labelCell);body.append(divider);
+  }
  }
  table.append(body);const sc=document.createElement("div");sc.className="full-excel-scroll";sc.append(table);host.append(sc);
+ renderSideInfo(ws);
  requestAnimationFrame(()=>{
   const firstRow=body.rows[0];
   const firstHeight=firstRow?.getBoundingClientRect().height||0;
