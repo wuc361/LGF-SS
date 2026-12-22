@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#10243d">
   <title>LGF Schedule Viewer</title>
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=14">
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 </head>
 <body>
@@ -21,7 +21,7 @@
     </div>
   </header>
   <main class="wrap">
-    <section id="excelView"><section class="toolbar excel-toolbar"><div class="selector"><label for="excelPeriod">選擇 PP 班表</label><select id="excelPeriod"></select></div></section><section id="excelViewer" class="viewer"><div class="empty">Excel 班表載入中…</div></section></section>
+    <section id="excelView"><section class="toolbar excel-toolbar"><div class="selector"><label for="excelPeriod">選擇 PP 班表</label><select id="excelPeriod"></select></div><nav class="section-jumps" aria-label="快速跳轉班別區段"><button type="button" data-jump-section="MCAC">MCAC</button><button type="button" data-jump-section="SCAC">SCAC</button><button type="button" data-jump-section="CCAC">CCAC</button></nav></section><section id="excelViewer" class="viewer"><div class="empty">Excel 班表載入中…</div></section></section>
     <section id="infoView" hidden>
       <div class="info-panel">
         <h1>AIT 2027 Official American & Local Holidays</h1>
@@ -59,6 +59,6 @@
     </section>
   </main>
   <footer>LOCAL GUARD FORCE</footer>
-  <script src="app-20261217-2.js?v=48"></script>
+  <script src="app-20261217-2.js?v=49"></script>
 </body>
 </html>
