@@ -113,8 +113,14 @@ function renderFullExcelSchedule(ws,pp){
    const width=ws["!cols"]?.[col]?.wpx;if(width)td.style.width=width+"px";
    if(col>=5&&col<=18&&sundayCols.has(col))td.classList.add("excel-sunday");
    if(rr<=1&&col>=5&&col<=18&&holidayCols.has(col)){td.classList.add("excel-holiday");const d=cellDate(ws[XLSX.utils.encode_cell({r:0,c:col})]),hi=holidayInfoForDate(d);if(hi)td.title=hi.name+" ("+hi.type+")";}
-   if(/^(AL|SL)$/i.test(raw))td.classList.add("excel-leave-code");
-   if(/^X[AH]\*?$/i.test(raw)){td.classList.add("excel-holiday");td.title="XA / XH 班別";}
+   if(col>=5&&col<=18){
+    const code=raw.toUpperCase().replace(/\s+/g,"");
+    if(code==="AL")td.classList.add("excel-code-al");
+    else if(code==="SL")td.classList.add("excel-code-sl");
+    else if(code==="XA"||code==="XA*")td.classList.add("excel-code-xa");
+    else if(code==="XH"||code==="XH*")td.classList.add("excel-code-xh");
+    if(/^X[AH]\*?$/.test(code))td.title=code+" 班別";
+   }
    tr.append(td);
   }
   body.append(tr);
