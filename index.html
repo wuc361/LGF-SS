@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#10243d">
   <title>LGF Schedule Viewer</title>
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 </head>
 <body>
@@ -13,7 +13,6 @@
     <div class="wrap header-inner">
       <div class="brand">LGF <span>Schedule Viewer</span></div>
       <nav class="main-tabs" aria-label="主功能">
-        <button id="scheduleTab" class="main-tab" type="button" hidden>班表</button>
         <button id="excelTab" class="main-tab active" type="button">Excel 班表</button>
         <button id="searchTab" class="main-tab" type="button">查詢</button>
         <button id="infoTab" class="main-tab" type="button">假期</button>
@@ -22,15 +21,6 @@
     </div>
   </header>
   <main class="wrap">
-    <section id="scheduleView" hidden>
-      <section class="toolbar">
-        <div class="selector">
-          <label for="period">選擇班表</label>
-          <select id="period"><option value="">正在讀取…</option></select>
-        </div>
-      </section>
-      <section id="viewer" class="viewer"><div class="empty">班表載入中…</div></section>
-    </section>
     <section id="excelView"><section class="toolbar excel-toolbar"><div class="selector"><label for="excelPeriod">選擇 PP 班表</label><select id="excelPeriod"></select></div></section><section id="excelViewer" class="viewer"><div class="empty">Excel 班表載入中…</div></section></section>
     <section id="infoView" hidden>
       <div class="info-panel">
@@ -56,7 +46,7 @@
         </div>
         <div id="adminTools" hidden>
           <div class="upload-row">
-            <div class="field file-field"><label for="scheduleFile">選擇檔案（可單選或複選）</label><input id="scheduleFile" type="file" accept=".pdf,.xlsx,.xls" multiple><small class="upload-hint">單檔或多檔上傳方式相同，檔名請使用 PP26.pdf、PP26.xlsx 或 PP26.xls，系統會自動辨識 PP 期別。</small></div>
+            <div class="field file-field"><label for="scheduleFile">選擇檔案（可單選或複選）</label><input id="scheduleFile" type="file" accept=".xlsx,.xls" multiple><small class="upload-hint">可單選或複選 Excel；檔名請使用 PP26.xlsx 或 PP26.xls，系統會自動辨識 PP 期別。</small></div>
             <button id="uploadBtn" type="button">上傳</button>
             <button id="logoutBtn" class="secondary-btn" type="button">登出</button>
           </div>
@@ -69,6 +59,6 @@
     </section>
   </main>
   <footer>LOCAL GUARD FORCE</footer>
-  <script src="app-20261217-2.js?v=42"></script>
+  <script src="app-20261217-2.js?v=43"></script>
 </body>
 </html>
