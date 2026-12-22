@@ -1,43 +1,33 @@
 # LGF Schedule Viewer
 
-A static GitHub Pages website for viewing LGF schedule PDFs. No Cloudflare, Worker, database, server, API key, or website login is required.
+LGF 警衛組 Excel 班表瀏覽與個人班表查詢網站。
 
-## Website
+網站：https://wuc361.github.io/LGF-SS/
 
-https://wuc361.github.io/lgf-schedule/
+## 系統架構
 
-## GitHub Pages setup
+- GitHub Pages：提供公開網站介面。
+- Cloudflare Worker：`lgf-schedule-admin`，處理 Excel 檔案清單、檔案讀取、管理員登入、上傳／刪除及假日資料。
+- GitHub Repository：`wuc361/LGF-SS`。
 
-In the repository, open **Settings → Pages** and choose:
+## Excel 班表
 
-- **Build and deployment:** Deploy from a branch
-- **Branch:** `main`
-- **Folder:** `/(root)`
+- 班表檔案放在 `schedules/`，檔名使用 `PP26.xlsx` 或 `PP26.xls` 格式。
+- 網站讀取 Excel 第一個工作表的 `B1:S63`，保留儲存格格式、合併儲存格與原始底色。
+- 支援 PP 期別選擇及跨期個人姓名查詢。
+- 手機版支援表格橫向與縱向捲動，並固定表頭與姓名欄。
+- 星期日、假日標題及 XA／XH 班別使用指定底色標示。
 
-Save the settings. GitHub will publish the site at the URL above.
+## 檔案管理
 
-## Add or remove schedules
+管理員登入網站的「管理」分頁後，可上傳或刪除 Excel 班表。支援單檔或多檔上傳，檔名需使用 PP 期別格式。刪除操作只處理所選 Excel 檔案。
 
-1. Open the repository's `schedules/` folder.
-2. Upload a PDF directly to that folder using GitHub's **Add file → Upload files**.
-3. Commit the upload. The PDF will appear in the viewer after the page is refreshed.
-4. To remove an old schedule, delete its PDF from the same folder in GitHub.
+## 假日管理
 
-The website is public. Repository write access controls who can add or delete schedule PDFs. There is no upload or administrator-login interface on the public website.
+假日資料儲存在 `data/holidays.json`。管理員可新增、編輯及刪除假日，也可設定多日假期區間。公開網站會依假日資料標示班表日期。
 
-## PDF date detection
+## 部署
 
-The viewer attempts to read the first two PDF pages and identify the first two full dates (YYYY/MM/DD or YYYY年M月D日). It uses those dates to label each schedule and automatically select the schedule valid for today's date in Taiwan.
+網站由 GitHub Pages 從 `main` 分支根目錄發佈。更新 `index.html`、`style.css` 或 JavaScript 後，GitHub Pages 會自動重新部署。
 
-If dates cannot be detected reliably, include both dates in the PDF filename, for example:
-
-`PP27_2027-01-10_2027-01-23.pdf`
-
-Only the first page of each PDF is rendered. Later pages, including signature pages, are not displayed.
-
-## Notes
-
-- Expired PDFs are **not** deleted automatically. Remove them manually from `schedules/` when no longer needed.
-- PDFs in this public repository are publicly accessible.
-- GitHub Pages may take a short time to publish changes after a commit.
-- The viewer uses PDF.js from a public CDN and the GitHub Contents API to list PDFs in the repository.
+本專案目前只使用 Excel 班表流程，不提供 PDF 瀏覽、上傳或刪除功能。
